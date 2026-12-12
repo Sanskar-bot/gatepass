@@ -1,4 +1,5 @@
 import re
+from dataclasses import dataclass
 
 from app.domain.errors import DuplicateEmail, InvalidEmail, InvalidPassword
 from app.domain.models import Role, User
@@ -8,6 +9,12 @@ MIN_PASSWORD_LENGTH = 8
 # Deliberately loose: one @, no spaces, a dot in the domain. Real validation is
 # sending an email, which is out of scope here.
 EMAIL_SHAPE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+
+
+@dataclass(frozen=True)
+class LoginResult:
+    user: User
+    token: str
 
 
 class AuthService:
@@ -37,6 +44,10 @@ class AuthService:
             role=Role.USER,
         )
         return self._users.add(user)
+
+    def login(self, *, email: str, password: str) -> LoginResult:
+        """Check the credentials and return the user with a signed token."""
+        return None
 
 
 def normalise_email(email: str) -> str:

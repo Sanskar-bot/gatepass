@@ -2,6 +2,7 @@ import pytest
 
 from app.domain.errors import DuplicateEmail, InvalidEmail, InvalidPassword
 from app.domain.models import Role, User
+from app.services.auth_service import LoginResult
 
 
 def test_register_stores_a_password_hash_and_the_user_role(auth_service, users):
@@ -49,3 +50,11 @@ def test_register_accepts_a_password_of_exactly_8_characters(auth_service):
 def test_register_rejects_an_email_without_a_plausible_shape(auth_service, email):
     with pytest.raises(InvalidEmail):
         auth_service.register(email=email, password="correct horse")
+
+
+def test_login_returns_the_user_and_a_token(auth_service):
+    user = auth_service.register(email="asha@example.com", password="correct horse")
+
+    result = auth_service.login(email=" Asha@Example.com", password="correct horse")
+
+    assert result == LoginResult(user=user, token=f"token-for-{user.id}")
