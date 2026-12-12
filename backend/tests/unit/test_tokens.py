@@ -40,3 +40,28 @@ def test_decode_rejects_an_expired_token(tokens, clock, time_passed):
 
     with pytest.raises(InvalidToken):
         tokens.decode(token)
+
+
+def _signed(payload: dict, secret: str = SECRET) -> str:
+    return jwt.encode(payload, secret, algorithm="HS256")
+
+
+EXP = int((NOW + LIFETIME).timestamp())
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        "not-a-jwt",
+        _signed(
+            {"sub": "7", "role": "admin", "exp": EXP}, secret="someone-elses-secret-key-32-bytes"
+        ),
+        jwt.encode({"sub": "7", "role": "admin", "exp": EXP}, None, algorithm="none"),
+        _signed({"role": "admin", "exp": EXP}),
+        _signed({"sub": "7", "role": "superuser", "exp": EXP}),
+    ],
+    ids=["garbage", "wrong-secret", "alg-none", "no-sub", "unknown-role"],
+)
+def test_decode_rejects_a_token_it_cannot_trust(tokens, token):
+    with pytest.raises(InvalidToken):
+        tokens.decode(token)
