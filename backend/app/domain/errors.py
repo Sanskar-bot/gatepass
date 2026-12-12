@@ -64,3 +64,7 @@ class DuplicateEmail(DomainError):
 
 class InvalidPassword(DomainError):
     code: str = "invalid_password"
+
+
+class InvalidEmail(DomainError):
+    code: str = "invalid_email"

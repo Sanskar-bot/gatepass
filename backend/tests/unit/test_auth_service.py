@@ -1,6 +1,6 @@
 import pytest
 
-from app.domain.errors import DuplicateEmail, InvalidPassword
+from app.domain.errors import DuplicateEmail, InvalidEmail, InvalidPassword
 from app.domain.models import Role, User
 
 
@@ -41,3 +41,9 @@ def test_register_accepts_a_password_of_exactly_8_characters(auth_service):
     user = auth_service.register(email="asha@example.com", password="eight888")
 
     assert user.id is not None
+
+
+@pytest.mark.parametrize("email", ["", "asha", "asha@", "@example.com", "asha@example", "a b@example.com"])
+def test_register_rejects_an_email_without_a_plausible_shape(auth_service, email):
+    with pytest.raises(InvalidEmail):
+        auth_service.register(email=email, password="correct horse")
