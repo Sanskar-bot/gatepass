@@ -58,6 +58,8 @@ class SqlEventRepository:
             statement = statement.where(EventRow.name.icontains(criteria.name, autoescape=True))
         if criteria.venue:
             statement = statement.where(EventRow.venue.icontains(criteria.venue, autoescape=True))
+        if criteria.category:
+            statement = statement.where(EventRow.category == criteria.category.value)
         statement = statement.order_by(EventRow.starts_at, EventRow.id)
         return [_to_event(row) for row in self._session.scalars(statement)]
 
