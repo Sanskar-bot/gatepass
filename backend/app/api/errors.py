@@ -1,3 +1,9 @@
+from http import HTTPStatus
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
 from app.domain import errors
 
 # The only place that knows how domain errors become HTTP statuses.
@@ -26,3 +32,20 @@ STATUS_BY_ERROR: dict[type[errors.DomainError], int] = {
     errors.BookingAlreadyCancelled: 409,
     errors.EventHasBookings: 409,
 }
+
+
+def error_body(code: str, message: str) -> dict:
+    return {"error": {"code": code, "message": message}}
+
+
+async def _http_error(request: Request, error: StarletteHTTPException) -> JSONResponse:
+    if error.status_code == 404:
+        message = f"No route matches {request.method} {request.url.path}."
+    else:
+        message = str(error.detail)
+    code = HTTPStatus(error.status_code).phrase.lower().replace(" ", "_")
+    return JSONResponse(error_body(code, message), status_code=error.status_code)
+
+
+def install_error_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(StarletteHTTPException, _http_error)

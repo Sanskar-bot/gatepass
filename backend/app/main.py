@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from app.api.errors import install_error_handlers
 from app.clock import SystemClock
 from app.config import Settings
 from app.db.session import make_engine, make_session_factory
@@ -13,6 +14,7 @@ def create_app(settings: Settings | None = None, clock: Clock | None = None) -> 
     app.state.clock = clock or SystemClock()
     # create_engine does not connect until first use, so this is cheap.
     app.state.session_factory = make_session_factory(make_engine(settings.database_url))
+    install_error_handlers(app)
 
     @app.get("/api/health")
     def health() -> dict[str, str]:
