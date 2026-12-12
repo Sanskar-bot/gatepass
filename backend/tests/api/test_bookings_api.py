@@ -114,3 +114,30 @@ def test_my_bookings_are_newest_first_with_event_details_and_can_cancel(
     assert [row["can_cancel"] for row in rows] == [True, False, False]
     assert rows[0]["event"]["code"] == "LATER"
     assert rows[0]["total_price"] == "1950.00"
+
+
+def test_cancelling_my_booking_returns_the_seats(client, session, make_event, user_headers):
+    event = make_event(seats=10)
+    booking = client.post(
+        f"/api/events/{event.id}/book", json={"tickets": 4}, headers=user_headers
+    ).json()
+
+    response = client.post(f"/api/bookings/{booking['id']}/cancel", headers=user_headers)
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "cancelled"
+    assert SqlEventRepository(session).get(event.id).seats_available == 10
+
+
+def test_cancel_failures(client, make_event, login_as):
+    asha, ravi = login_as("asha@example.com"), login_as("ravi@example.com")
+    event = make_event()
+    booking = client.post(f"/api/events/{event.id}/book", json={"tickets": 1}, headers=asha).json()
+    cancel_url = f"/api/bookings/{booking['id']}/cancel"
+
+    assert client.post(cancel_url, headers=ravi).status_code == 403
+    assert client.post("/api/bookings/999999/cancel", headers=asha).status_code == 404
+    assert client.post(cancel_url, headers=asha).status_code == 200
+    second = client.post(cancel_url, headers=asha)
+    assert second.status_code == 409
+    assert second.json()["error"]["code"] == "booking_already_cancelled"
