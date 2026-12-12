@@ -9,3 +9,9 @@ def test_register_stores_a_password_hash_and_the_user_role(auth_service, users):
     )
     assert user == expected
     assert users.all() == [expected]
+
+
+def test_register_trims_and_lower_cases_the_email(auth_service):
+    user = auth_service.register(email="  Asha@Example.COM ", password="correct horse")
+
+    assert user.email == "asha@example.com"
