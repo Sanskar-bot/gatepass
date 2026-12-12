@@ -45,9 +45,7 @@ class EventService:
 
     def update(self, event_id: int, details: EventDetails) -> Event:
         """Change an event's details. Seats can only move through bookings and add_seats."""
-        event = self._events.get(event_id)
-        if event is None:
-            raise EventNotFound(f"Event {event_id} does not exist.")
+        event = self._get_existing(event_id)
         self._check_details(details)
         code = normalise_code(details.code)
         self._check_code_is_free(code, ignoring=event_id)
@@ -64,8 +62,7 @@ class EventService:
 
     def delete(self, event_id: int) -> None:
         """Delete an event that nobody has booked."""
-        if self._events.get(event_id) is None:
-            raise EventNotFound(f"Event {event_id} does not exist.")
+        self._get_existing(event_id)
         # Cancelled bookings count too: they are the users' booking history.
         if self._bookings.exists_for_event(event_id):
             raise EventHasBookings("An event with bookings cannot be deleted.")
@@ -73,10 +70,15 @@ class EventService:
 
     def add_seats(self, event_id: int, seats: int) -> Event:
         """Add seats to an event and return it with the new total."""
-        if self._events.get(event_id) is None:
-            raise EventNotFound(f"Event {event_id} does not exist.")
+        self._get_existing(event_id)
         self._events.add_seats(event_id, seats)
         return self._events.get(event_id)
+
+    def _get_existing(self, event_id: int) -> Event:
+        event = self._events.get(event_id)
+        if event is None:
+            raise EventNotFound(f"Event {event_id} does not exist.")
+        return event
 
     def _check_details(self, details: EventDetails) -> None:
         if details.starts_at <= self._clock.now():
