@@ -1,6 +1,6 @@
 import pytest
 
-from app.domain.errors import InvalidTicketCount
+from app.domain.errors import EventNotFound, InvalidTicketCount
 
 
 @pytest.mark.parametrize("tickets", [0, -3])
@@ -21,3 +21,8 @@ def test_rejects_tickets_that_are_not_whole_numbers(service, events, make_event,
         service.book(user_id=1, event_id=event.id, tickets=tickets)
 
     assert events.get(event.id).seats_available == 10
+
+
+def test_rejects_booking_for_unknown_event(service):
+    with pytest.raises(EventNotFound):
+        service.book(user_id=1, event_id=999, tickets=1)
