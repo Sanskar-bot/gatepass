@@ -1,6 +1,7 @@
 from app.domain.errors import (
     DuplicateEventCode,
     EventInPast,
+    EventNotFound,
     InvalidSeatCount,
     InvalidTicketPrice,
 )
@@ -45,7 +46,10 @@ class EventService:
 
     def update(self, event_id: int, details: EventDetails) -> Event:
         """Change an event's details. Seats can only move through bookings and add_seats."""
-        return None
+        event = self._events.get(event_id)
+        if event is None:
+            raise EventNotFound(f"Event {event_id} does not exist.")
+        return event
 
 
 def normalise_code(code: str) -> str:
