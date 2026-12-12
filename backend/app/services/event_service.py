@@ -70,6 +70,8 @@ class EventService:
 
     def add_seats(self, event_id: int, seats: int) -> Event:
         """Add seats to an event and return it with the new total."""
+        if not is_whole_number(seats) or seats < 1:
+            raise InvalidSeatCount("Seats to add must be a whole number, 1 or more.")
         self._get_existing(event_id)
         self._events.add_seats(event_id, seats)
         return self._events.get(event_id)
