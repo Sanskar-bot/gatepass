@@ -120,3 +120,7 @@ class BookingOut(BaseModel):
             booked_at=booking.booked_at,
             status=booking.status,
         )
+
+
+class AddSeatsIn(BaseModel):
+    seats: StrictInt

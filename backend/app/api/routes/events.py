@@ -12,7 +12,7 @@ from app.api.dependencies import (
     get_session,
     require_admin,
 )
-from app.api.schemas import EventIn, EventOut, NewEventIn
+from app.api.schemas import AddSeatsIn, EventIn, EventOut, NewEventIn
 from app.domain.models import EventCategory, EventSearch, User
 from app.domain.ports import Clock
 from app.services.event_service import EventService
@@ -81,3 +81,17 @@ def update_event(
 def delete_event(event_id: int, admin: AdminUser, events: Events, session: DbSession) -> None:
     events.delete(event_id)
     session.commit()
+
+
+@router.post("/{event_id}/add-seats")
+def add_seats(
+    event_id: int,
+    body: AddSeatsIn,
+    admin: AdminUser,
+    events: Events,
+    session: DbSession,
+    clock: Now,
+) -> EventOut:
+    event = events.add_seats(event_id, body.seats)
+    session.commit()
+    return EventOut.from_event(event, clock.now())
