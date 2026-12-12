@@ -73,6 +73,8 @@ class EventService:
 
     def add_seats(self, event_id: int, seats: int) -> Event:
         """Add seats to an event and return it with the new total."""
+        self._events.add_seats(event_id, seats)
+        return self._events.get(event_id)
 
     def _check_details(self, details: EventDetails) -> None:
         if details.starts_at <= self._clock.now():
