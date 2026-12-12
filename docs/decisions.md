@@ -19,3 +19,20 @@ is a real bug in a booking system.
 and trusts the `bool` it returns. Checking `event.seats_available >= tickets` in
 the service and then saving would be a read-then-write race. Pushing the check
 into the repository lets the Postgres version do it as one atomic statement.
+
+## Cancelling flips status with a conditional write
+`BookingRepository.try_mark_cancelled` only moves a booking from confirmed to
+cancelled and reports whether it did. Seats are released only when it says
+yes. Reading the status and then writing it would let two cancel requests
+for the same booking both return the seats.
+
+## Someone else's booking is 403, not 404
+`NotBookingOwner` maps to 403. Returning 404 would hide that the booking
+exists, but booking ids are just numbers, and the kata asks for an
+"owner only" rule; an honest "not yours" is easier to debug for the
+frontend than a 404 that looks like a typo in the id.
+
+## The start time itself counts as started
+`Event.has_started` uses `<=`. An event at 19:00 can't be booked or cancelled
+at 19:00:00. Picking one side of the boundary and testing it beats leaving
+it to whichever comparison someone types first.
