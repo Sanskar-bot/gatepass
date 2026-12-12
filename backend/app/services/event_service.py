@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from app.domain.errors import (
     DuplicateEventCode,
     EventInPast,
@@ -49,7 +51,16 @@ class EventService:
         event = self._events.get(event_id)
         if event is None:
             raise EventNotFound(f"Event {event_id} does not exist.")
-        return event
+        changed = replace(
+            event,
+            code=normalise_code(details.code),
+            name=details.name,
+            venue=details.venue,
+            category=details.category,
+            starts_at=details.starts_at,
+            ticket_price=details.ticket_price,
+        )
+        return self._events.update(changed)
 
 
 def normalise_code(code: str) -> str:
