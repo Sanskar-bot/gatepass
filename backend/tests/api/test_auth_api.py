@@ -8,3 +8,17 @@ def test_register_creates_a_user_without_exposing_the_hash(client):
     assert response.status_code == 201
     body = response.json()
     assert body == {"id": body["id"], "email": "asha@example.com", "role": "user"}
+
+
+def test_register_with_a_used_email_is_a_409_in_the_error_shape(client):
+    register(client, email="asha@example.com")
+
+    response = register(client, email="ASHA@example.com")
+
+    assert response.status_code == 409
+    assert response.json() == {
+        "error": {
+            "code": "duplicate_email",
+            "message": "An account with this email already exists.",
+        }
+    }
