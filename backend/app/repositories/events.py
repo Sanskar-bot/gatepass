@@ -1,8 +1,11 @@
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db.tables import EventRow
+from app.domain.errors import DuplicateEventCode
 from app.domain.models import Event, EventCategory
+from app.repositories.integrity import violates
 
 
 class SqlEventRepository:
@@ -19,8 +22,14 @@ class SqlEventRepository:
             ticket_price=event.ticket_price,
             seats_available=event.seats_available,
         )
-        self._session.add(row)
-        self._session.flush()
+        try:
+            # A savepoint keeps the outer transaction usable if the insert fails.
+            with self._session.begin_nested():
+                self._session.add(row)
+        except IntegrityError as error:
+            if violates(error, "uq_events_code"):
+                raise DuplicateEventCode(f"Event code {event.code} is already in use.") from error
+            raise
         return _to_event(row)
 
     def get(self, event_id: int) -> Event | None:
