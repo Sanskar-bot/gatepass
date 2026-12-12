@@ -7,7 +7,7 @@ import pytest
 from app.domain.models import Event, EventCategory
 from app.repositories.bookings import SqlBookingRepository
 from app.repositories.events import SqlEventRepository
-from tests.api.conftest import API_NOW
+from tests.api.conftest import API_NOW, PASSWORD
 
 
 @pytest.fixture
@@ -97,9 +97,12 @@ def test_my_bookings_are_newest_first_with_event_details_and_can_cancel(
     clock.advance(timedelta(minutes=1))
     open_booking = book(f"/api/events/{later.id}/book", json={"tickets": 3}, headers=asha).json()
     book(f"/api/events/{later.id}/book", json={"tickets": 1}, headers=ravi)
-    clock.advance(timedelta(days=2))  # SOON has now started
+    clock.advance(timedelta(days=2))  # SOON has now started, and the old token has expired
+    token = client.post(
+        "/api/auth/login", json={"email": "asha@example.com", "password": PASSWORD}
+    ).json()["access_token"]
 
-    response = client.get("/api/bookings/me", headers=asha)
+    response = client.get("/api/bookings/me", headers={"Authorization": f"Bearer {token}"})
 
     assert response.status_code == 200
     rows = response.json()

@@ -7,7 +7,7 @@ from app.domain.errors import (
     NotBookingOwner,
     NotEnoughSeats,
 )
-from app.domain.models import Booking, BookingStatus
+from app.domain.models import Booking, BookingStatus, Event
 from app.domain.ports import BookingRepository, Clock, EventRepository
 from app.domain.validation import is_whole_number
 
@@ -44,6 +44,10 @@ class BookingService:
             status=BookingStatus.CONFIRMED,
         )
         return self._bookings.add(booking)
+
+    def list_for_user(self, user_id: int) -> list[tuple[Booking, Event]]:
+        """Return the user's bookings with their events, newest first."""
+        return self._bookings.list_for_user(user_id)
 
     def cancel(self, *, user_id: int, booking_id: int) -> Booking:
         """Cancel the user's booking and give its seats back to the event."""

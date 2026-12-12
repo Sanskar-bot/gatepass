@@ -124,3 +124,16 @@ class BookingOut(BaseModel):
 
 class AddSeatsIn(BaseModel):
     seats: StrictInt
+
+
+class MyBookingOut(BookingOut):
+    event: EventOut
+    can_cancel: bool
+
+    @classmethod
+    def from_pair(cls, booking: Booking, event: Event, now: datetime) -> "MyBookingOut":
+        return cls(
+            **BookingOut.from_booking(booking).model_dump(),
+            event=EventOut.from_event(event, now),
+            can_cancel=booking.can_be_cancelled(event, now),
+        )

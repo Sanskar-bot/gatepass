@@ -26,7 +26,7 @@ class SqlEventRepository:
         )
         with _duplicate_code_as_domain_error(self._session, event.code):
             self._session.add(row)
-        return _to_event(row)
+        return event_from_row(row)
 
     def update(self, event: Event) -> Event:
         # seats_available is left out on purpose: writing back a count read
@@ -67,7 +67,7 @@ class SqlEventRepository:
         if criteria.max_price is not None:
             statement = statement.where(EventRow.ticket_price <= criteria.max_price)
         statement = statement.order_by(EventRow.starts_at, EventRow.id)
-        return [_to_event(row) for row in self._session.scalars(statement)]
+        return [event_from_row(row) for row in self._session.scalars(statement)]
 
     def try_reserve_seats(self, event_id: int, tickets: int) -> bool:
         row = self._session.get(EventRow, event_id)
@@ -87,14 +87,14 @@ class SqlEventRepository:
 
     def get(self, event_id: int) -> Event | None:
         row = self._session.get(EventRow, event_id)
-        return None if row is None else _to_event(row)
+        return None if row is None else event_from_row(row)
 
     def get_by_code(self, code: str) -> Event | None:
         row = self._session.scalars(select(EventRow).where(EventRow.code == code)).one_or_none()
-        return None if row is None else _to_event(row)
+        return None if row is None else event_from_row(row)
 
 
-def _to_event(row: EventRow) -> Event:
+def event_from_row(row: EventRow) -> Event:
     return Event(
         id=row.id,
         code=row.code,

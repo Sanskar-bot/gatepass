@@ -85,6 +85,9 @@ class Booking:
     booked_at: datetime
     status: BookingStatus
 
+    def can_be_cancelled(self, event: Event, now: datetime) -> bool:
+        return self.status == BookingStatus.CONFIRMED and not event.has_started(now)
+
 
 @dataclass
 class User:

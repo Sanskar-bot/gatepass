@@ -1,8 +1,9 @@
 from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
-from app.db.tables import BookingRow
-from app.domain.models import Booking, BookingStatus
+from app.db.tables import BookingRow, EventRow
+from app.domain.models import Booking, BookingStatus, Event
+from app.repositories.events import event_from_row
 
 
 class SqlBookingRepository:
@@ -29,6 +30,18 @@ class SqlBookingRepository:
     def exists_for_event(self, event_id: int) -> bool:
         statement = select(exists().where(BookingRow.event_id == event_id))
         return bool(self._session.scalar(statement))
+
+    def list_for_user(self, user_id: int) -> list[tuple[Booking, Event]]:
+        statement = (
+            select(BookingRow, EventRow)
+            .join(EventRow, BookingRow.event_id == EventRow.id)
+            .where(BookingRow.user_id == user_id)
+            .order_by(BookingRow.booked_at.desc(), BookingRow.id.desc())
+        )
+        return [
+            (_to_booking(booking), event_from_row(event))
+            for booking, event in self._session.execute(statement)
+        ]
 
     def try_mark_cancelled(self, booking_id: int) -> bool:
         row = self._session.get(BookingRow, booking_id)
