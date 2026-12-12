@@ -21,3 +21,22 @@ def test_creating_an_event_as_a_regular_user_is_403(client, user_headers):
 
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "admin_only"
+
+
+def test_an_admin_creates_an_event(client, admin_headers):
+    response = client.post("/api/events", json=EVENT, headers=admin_headers)
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body == {
+        "id": body["id"],
+        "code": "BLR-DEVCONF-0214",
+        "name": "Bengaluru Dev Conference",
+        "venue": "NIMHANS Convention Centre",
+        "category": "conference",
+        "starts_at": "2027-02-14T04:00:00+00:00",
+        "ticket_price": "1500.00",
+        "seats_available": 200,
+        "is_sold_out": False,
+        "has_started": False,
+    }
