@@ -63,6 +63,7 @@ class EventService:
 
     def delete(self, event_id: int) -> None:
         """Delete an event that nobody has booked."""
+        self._events.delete(event_id)
 
     def _check_details(self, details: EventDetails) -> None:
         if details.starts_at <= self._clock.now():
