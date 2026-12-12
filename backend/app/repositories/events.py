@@ -64,6 +64,10 @@ class SqlEventRepository:
             statement = statement.where(EventRow.starts_at >= criteria.starts_from)
         if criteria.starts_to is not None:
             statement = statement.where(EventRow.starts_at <= criteria.starts_to)
+        if criteria.min_price is not None:
+            statement = statement.where(EventRow.ticket_price >= criteria.min_price)
+        if criteria.max_price is not None:
+            statement = statement.where(EventRow.ticket_price <= criteria.max_price)
         statement = statement.order_by(EventRow.starts_at, EventRow.id)
         return [_to_event(row) for row in self._session.scalars(statement)]
 
