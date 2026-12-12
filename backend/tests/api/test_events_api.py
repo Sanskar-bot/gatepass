@@ -41,3 +41,14 @@ def test_an_admin_creates_an_event(client, admin_headers):
         "is_sold_out": False,
         "has_started": False,
     }
+
+
+def test_creating_an_event_with_a_used_code_is_409(client, admin_headers):
+    client.post("/api/events", json=EVENT, headers=admin_headers)
+
+    response = client.post(
+        "/api/events", json=EVENT | {"code": "blr-devconf-0214 "}, headers=admin_headers
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "duplicate_event_code"
