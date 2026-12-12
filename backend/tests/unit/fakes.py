@@ -40,7 +40,7 @@ class InMemoryEventRepository:
         event.seats_available -= tickets
         return True
 
-    def release_seats(self, event_id: int, tickets: int) -> None:
+    def add_seats(self, event_id: int, tickets: int) -> None:
         self._items[event_id].seats_available += tickets
 
 

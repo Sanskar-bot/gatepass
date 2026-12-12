@@ -59,7 +59,7 @@ class BookingService:
         # cancels cannot both return the seats.
         if not self._bookings.try_mark_cancelled(booking_id):
             raise BookingAlreadyCancelled("This booking is already cancelled.")
-        self._events.release_seats(booking.event_id, booking.tickets)
+        self._events.add_seats(booking.event_id, booking.tickets)
         return self._bookings.get(booking_id)
 
 
