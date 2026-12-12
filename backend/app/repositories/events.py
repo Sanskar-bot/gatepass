@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import datetime
 
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
@@ -7,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.db.tables import EventRow
 from app.domain.errors import DuplicateEventCode
-from app.domain.models import Event, EventCategory
+from app.domain.models import Event, EventCategory, EventSearch
 from app.repositories.integrity import violates
 
 
@@ -50,6 +51,9 @@ class SqlEventRepository:
 
     def delete(self, event_id: int) -> None:
         self._session.execute(delete(EventRow).where(EventRow.id == event_id))
+
+    def search(self, criteria: EventSearch, now: datetime) -> list[Event]:
+        return []
 
     def try_reserve_seats(self, event_id: int, tickets: int) -> bool:
         row = self._session.get(EventRow, event_id)

@@ -1,0 +1,43 @@
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+
+import pytest
+
+from app.domain.models import Event, EventCategory, EventSearch
+from app.repositories.events import SqlEventRepository
+
+NOW = datetime(2027, 1, 1, 12, 0, tzinfo=UTC)
+
+
+def add(events: SqlEventRepository, code: str, **changes) -> Event:
+    fields = {
+        "id": None,
+        "code": code,
+        "name": f"Event {code}",
+        "venue": "Somewhere",
+        "category": EventCategory.CONCERT,
+        "starts_at": NOW + timedelta(days=1),
+        "ticket_price": Decimal("500.00"),
+        "seats_available": 50,
+    }
+    return events.add(Event(**(fields | changes)))
+
+
+@pytest.fixture
+def events(session) -> SqlEventRepository:
+    return SqlEventRepository(session)
+
+
+def codes(found: list[Event]) -> list[str]:
+    return [event.code for event in found]
+
+
+def test_without_filters_returns_upcoming_events_soonest_first(events):
+    add(events, "LATER", starts_at=NOW + timedelta(days=9))
+    add(events, "PAST", starts_at=NOW - timedelta(days=1))
+    add(events, "STARTING-NOW", starts_at=NOW)
+    add(events, "SOON", starts_at=NOW + timedelta(hours=1))
+
+    found = events.search(EventSearch(), now=NOW)
+
+    assert codes(found) == ["SOON", "LATER"]
