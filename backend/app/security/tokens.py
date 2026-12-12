@@ -3,6 +3,7 @@ from datetime import timedelta
 
 import jwt
 
+from app.domain.errors import InvalidToken
 from app.domain.models import Role, User
 from app.domain.ports import Clock
 
@@ -31,4 +32,6 @@ class JwtTokens:
         payload = jwt.decode(
             token, self._secret, algorithms=[ALGORITHM], options={"verify_exp": False}
         )
+        if payload["exp"] <= self._clock.now().timestamp():
+            raise InvalidToken("Your session has expired. Log in again.")
         return TokenClaims(user_id=int(payload["sub"]), role=Role(payload["role"]))
