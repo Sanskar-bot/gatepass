@@ -1,6 +1,8 @@
-from app.domain.errors import DuplicateEmail
+from app.domain.errors import DuplicateEmail, InvalidPassword
 from app.domain.models import Role, User
 from app.domain.ports import PasswordHasher, TokenIssuer, UserRepository
+
+MIN_PASSWORD_LENGTH = 8
 
 
 class AuthService:
@@ -16,6 +18,8 @@ class AuthService:
 
     def register(self, *, email: str, password: str) -> User:
         """Create a user account with the default role."""
+        if len(password) < MIN_PASSWORD_LENGTH:
+            raise InvalidPassword(f"Password must be at least {MIN_PASSWORD_LENGTH} characters.")
         email = normalise_email(email)
         if self._users.get_by_email(email) is not None:
             raise DuplicateEmail("An account with this email already exists.")
