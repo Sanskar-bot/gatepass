@@ -17,8 +17,12 @@ class AuthService:
         """Create a user account with the default role."""
         user = User(
             id=None,
-            email=email,
+            email=normalise_email(email),
             password_hash=self._hasher.hash(password),
             role=Role.USER,
         )
         return self._users.add(user)
+
+
+def normalise_email(email: str) -> str:
+    return email.strip().lower()
