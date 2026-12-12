@@ -76,3 +76,7 @@ class InvalidCredentials(DomainError):
 
 class InvalidToken(DomainError):
     code: str = "invalid_token"
+
+
+class NotAuthenticated(DomainError):
+    code: str = "not_authenticated"

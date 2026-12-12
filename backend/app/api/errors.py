@@ -20,6 +20,7 @@ STATUS_BY_ERROR: dict[type[errors.DomainError], int] = {
     # 401: we don't know who you are.
     errors.InvalidCredentials: 401,
     errors.InvalidToken: 401,
+    errors.NotAuthenticated: 401,
     # 403: we know who you are, and the answer is no.
     errors.NotBookingOwner: 403,
     # 404
