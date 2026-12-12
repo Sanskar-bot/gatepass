@@ -95,3 +95,48 @@ SQLAlchemy is installed without its C extensions, and psycopg uses its
 pure-Python implementation with the signed `libpq.dll` from the PostgreSQL
 install. CI and deployment use the normal binary wheels. None of this changes
 the code.
+
+## Wrong password and unknown email give the same error
+Both raise `InvalidCredentials` with one message and one 401 body; a test
+compares the two responses for equality. Separate errors would let anyone
+check which emails have accounts. The remaining gap is timing: an unknown
+email skips the bcrypt check and answers faster. With more time, verify
+against a dummy hash in that branch too.
+
+## Nobody can register as admin, by construction
+`register` has no role parameter and the request model has no role field,
+so `{"role": "admin"}` is dropped by validation. Admins come only from the
+seed script. A check that rejects `role=admin` would also work, but a field
+that does not exist can't be misused.
+
+## `bcrypt` and `pyjwt` directly, not `passlib`
+`passlib` is unmaintained and breaks with recent `bcrypt` releases. The two
+small adapters (`BcryptPasswordHasher`, `JwtTokens`) are all the app needs.
+bcrypt 5 refuses passwords over 72 bytes, so register rejects them up front,
+counting UTF-8 bytes, not characters, so a Hindi password is measured
+correctly.
+
+## Token expiry uses the injected clock
+pyjwt checks `exp` against the wall clock, so its own check is turned off and
+`JwtTokens.decode` compares `exp` with `Clock.now()`. The first green run
+proved the point: the test clock sat a day behind the wall clock and pyjwt
+called a fresh token expired.
+
+## The token is a pointer, not a permission
+The JWT carries `sub`, `role` and `exp`, but `get_current_user` reloads the
+user from the database on each request. A demoted admin or a deleted
+account loses access at once instead of when the token expires. The cost is
+one primary-key lookup per request.
+
+## One error shape, mapped in one place
+Every error is `{"error": {"code", "message"}}`, with `fields` for 422.
+`STATUS_BY_ERROR` in `app/api/errors.py` is the only place that knows HTTP
+statuses; the domain raises plain exceptions. A test walks every
+`DomainError` subclass and fails if one is missing from the map, so a new
+error can't silently become a 500.
+
+## API times are UTC with an explicit offset
+Postgres returns `timestamptz` in the server's zone (`+05:30` on the dev
+machine, UTC in CI). Responses convert to UTC and print `+00:00`, so the
+output doesn't depend on where the database runs. Requests must send an
+offset; a naive "19:00" is rejected as ambiguous.
