@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from app.domain.models import Booking, BookingStatus, Event
 
@@ -62,3 +62,6 @@ class FixedClock:
 
     def now(self) -> datetime:
         return self._current
+
+    def advance(self, delta: timedelta) -> None:
+        self._current += delta

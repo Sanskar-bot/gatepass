@@ -1,6 +1,13 @@
+from datetime import timedelta
+
 import pytest
 
-from app.domain.errors import BookingAlreadyCancelled, BookingNotFound, NotBookingOwner
+from app.domain.errors import (
+    BookingAlreadyCancelled,
+    BookingNotFound,
+    EventAlreadyStarted,
+    NotBookingOwner,
+)
 from app.domain.models import BookingStatus
 
 
@@ -41,3 +48,22 @@ def test_rejects_cancelling_twice_without_returning_seats_twice(service, events,
         service.cancel(user_id=1, booking_id=booking.id)
 
     assert events.get(event.id).seats_available == 10
+
+
+@pytest.mark.parametrize(
+    "time_passed",
+    [timedelta(days=2), timedelta(days=3)],
+    ids=["at-the-start-time", "a-day-after-the-start"],
+)
+def test_rejects_cancelling_once_the_event_has_started(
+    service, events, bookings, clock, make_event, time_passed
+):
+    event = make_event(seats=10, starts_in=timedelta(days=2))
+    booking = service.book(user_id=1, event_id=event.id, tickets=3)
+    clock.advance(time_passed)
+
+    with pytest.raises(EventAlreadyStarted):
+        service.cancel(user_id=1, booking_id=booking.id)
+
+    assert bookings.get(booking.id).status == BookingStatus.CONFIRMED
+    assert events.get(event.id).seats_available == 7
