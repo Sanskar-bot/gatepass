@@ -109,3 +109,52 @@ def test_listing_events_shows_upcoming_ones_soonest_first(client, session, user_
 
 def test_listing_events_needs_a_token(client):
     assert client.get("/api/events").status_code == 401
+
+
+def test_search_combines_the_filters(client, session, user_headers):
+    add_event(
+        session,
+        "HIT",
+        API_NOW + timedelta(days=3),
+        name="Jazz by the Lake",
+        ticket_price=Decimal("800.00"),
+    )
+    add_event(
+        session,
+        "TOO-CHEAP",
+        API_NOW + timedelta(days=4),
+        name="Jazz Jam",
+        ticket_price=Decimal("200.00"),
+    )
+    add_event(
+        session,
+        "WRONG-KIND",
+        API_NOW + timedelta(days=5),
+        name="Jazz History",
+        category=EventCategory.CONFERENCE,
+        ticket_price=Decimal("900.00"),
+    )
+
+    response = client.get(
+        "/api/events/search",
+        params={
+            "name": "jazz",
+            "category": "concert",
+            "min_price": "500",
+            "max_price": "1000",
+            "starts_from": (API_NOW + timedelta(days=1)).isoformat(),
+        },
+        headers=user_headers,
+    )
+
+    assert response.status_code == 200
+    assert [event["code"] for event in response.json()] == ["HIT"]
+
+
+def test_search_with_a_back_to_front_price_range_is_400(client, user_headers):
+    response = client.get(
+        "/api/events/search", params={"min_price": "900", "max_price": "100"}, headers=user_headers
+    )
+
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "invalid_search_range"
