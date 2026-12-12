@@ -36,3 +36,25 @@ frontend than a 404 that looks like a typo in the id.
 `Event.has_started` uses `<=`. An event at 19:00 can't be booked or cancelled
 at 19:00:00. Picking one side of the boundary and testing it beats leaving
 it to whichever comparison someone types first.
+
+## `update` cannot change seats, by its type
+`EventService.update` takes `EventDetails`, which has no seats field. Seats
+move only through bookings and `add_seats`. If an admin could set seats to
+100 while 30 were already booked, the booked seats would vanish. A
+validation check could guard that too, but a type that cannot express it
+can't be got wrong later.
+
+## Event codes are trimmed and upper-cased
+`" mum-indie-0118 "` and `"MUM-INDIE-0118"` are the same code. Normalising
+once, before both the duplicate check and the save, means the unique index
+in Postgres sees the same value the service compared.
+
+## Any booking, even cancelled, blocks delete
+Cancelled bookings are still a user's history and still reference the event.
+Deleting the event would either break that reference or silently erase the
+history. The admin can move or rename the event instead.
+
+## Free events and zero seats are allowed
+Price must be `>= 0`, so free meetups work. Create accepts 0 seats, so an
+event can be listed before seats go on sale; `add_seats` needs at least 1,
+because adding zero is always a mistake.
