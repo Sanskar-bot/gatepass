@@ -1,0 +1,16 @@
+EVENT = {
+    "code": "BLR-DEVCONF-0214",
+    "name": "Bengaluru Dev Conference",
+    "venue": "NIMHANS Convention Centre",
+    "category": "conference",
+    "starts_at": "2027-02-14T09:30:00+05:30",
+    "ticket_price": "1500.00",
+    "seats": 200,
+}
+
+
+def test_creating_an_event_without_a_token_is_401(client):
+    response = client.post("/api/events", json=EVENT)
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "not_authenticated"
