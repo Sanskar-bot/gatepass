@@ -5,8 +5,10 @@ from unittest.mock import ANY
 from sqlalchemy import delete, update
 
 from app.db.tables import UserRow
-from app.domain.models import Event, EventCategory
+from app.domain.models import Booking, BookingStatus, Event, EventCategory
+from app.repositories.bookings import SqlBookingRepository
 from app.repositories.events import SqlEventRepository
+from app.repositories.users import SqlUserRepository
 from tests.api.conftest import API_NOW
 
 EVENT = {
@@ -178,3 +180,33 @@ def test_updating_an_unknown_event_is_404(client, admin_headers):
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "event_not_found"
+
+
+def test_an_admin_deletes_an_event_nobody_booked(client, admin_headers, user_headers):
+    created = client.post("/api/events", json=EVENT, headers=admin_headers).json()
+
+    response = client.delete(f"/api/events/{created['id']}", headers=admin_headers)
+
+    assert response.status_code == 204
+    assert client.get("/api/events", headers=user_headers).json() == []
+
+
+def test_deleting_an_event_with_bookings_is_409(client, session, admin_headers):
+    event = add_event(session, "BOOKED", API_NOW + timedelta(days=3))
+    admin = SqlUserRepository(session).get_by_email("admin@gatepass.dev")
+    SqlBookingRepository(session).add(
+        Booking(
+            id=None,
+            user_id=admin.id,
+            event_id=event.id,
+            tickets=1,
+            total_price=Decimal("500.00"),
+            booked_at=API_NOW,
+            status=BookingStatus.CONFIRMED,
+        )
+    )
+
+    response = client.delete(f"/api/events/{event.id}", headers=admin_headers)
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "event_has_bookings"
