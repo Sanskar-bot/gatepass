@@ -51,6 +51,9 @@ class BookingService:
             raise BookingNotFound(f"Booking {booking_id} does not exist.")
         if booking.user_id != user_id:
             raise NotBookingOwner("Only the person who made a booking can cancel it.")
+        event = self._events.get(booking.event_id)
+        if event.starts_at <= self._clock.now():
+            raise EventAlreadyStarted("This event has already started.")
         # The repository flips confirmed -> cancelled atomically, so two racing
         # cancels cannot both return the seats.
         if not self._bookings.try_mark_cancelled(booking_id):
