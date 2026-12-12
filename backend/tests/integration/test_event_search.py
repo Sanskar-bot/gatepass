@@ -86,3 +86,22 @@ def test_price_range_includes_both_ends(events):
     )
 
     assert codes(found) == ["ON-MIN", "ON-MAX"]
+
+
+def test_filters_combine_with_and(events):
+    add(events, "ALL-MATCH", name="Jazz by the Lake", category=EventCategory.CONCERT)
+    add(events, "WRONG-CATEGORY", name="Jazz History Talk", category=EventCategory.CONFERENCE)
+    add(events, "WRONG-NAME", name="Rock Night", category=EventCategory.CONCERT)
+
+    found = events.search(EventSearch(name="jazz", category=EventCategory.CONCERT), now=NOW)
+
+    assert codes(found) == ["ALL-MATCH"]
+
+
+def test_a_literal_percent_sign_is_not_a_wildcard(events):
+    add(events, "LITERAL", name="50% off comedy night")
+    add(events, "OTHER", name="500 laughs")
+
+    found = events.search(EventSearch(name="50%"), now=NOW)
+
+    assert codes(found) == ["LITERAL"]
