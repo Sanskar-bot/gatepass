@@ -11,3 +11,13 @@ def test_rejects_zero_or_negative_tickets(service, events, make_event, tickets):
         service.book(user_id=1, event_id=event.id, tickets=tickets)
 
     assert events.get(event.id).seats_available == 10
+
+
+@pytest.mark.parametrize("tickets", [2.5, "2", True, None])
+def test_rejects_tickets_that_are_not_whole_numbers(service, events, make_event, tickets):
+    event = make_event(seats=10)
+
+    with pytest.raises(InvalidTicketCount):
+        service.book(user_id=1, event_id=event.id, tickets=tickets)
+
+    assert events.get(event.id).seats_available == 10
