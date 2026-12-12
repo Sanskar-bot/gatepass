@@ -16,6 +16,9 @@ class BookingService:
 
     def book(self, *, user_id: int, event_id: int, tickets: int) -> Booking:
         """Book tickets for an event and return the confirmed booking."""
+        # bool is a subclass of int, so True would otherwise count as one ticket.
+        if not isinstance(tickets, int) or isinstance(tickets, bool):
+            raise InvalidTicketCount("Tickets must be a whole number.")
         if tickets < 1:
             raise InvalidTicketCount("Tickets must be at least 1.")
         return None
