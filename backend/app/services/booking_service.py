@@ -9,6 +9,7 @@ from app.domain.errors import (
 )
 from app.domain.models import Booking, BookingStatus
 from app.domain.ports import BookingRepository, Clock, EventRepository
+from app.domain.validation import is_whole_number
 
 
 class BookingService:
@@ -63,8 +64,7 @@ class BookingService:
 
 
 def _check_ticket_count(tickets: object) -> None:
-    # bool is a subclass of int, so True would otherwise count as one ticket.
-    if not isinstance(tickets, int) or isinstance(tickets, bool):
+    if not is_whole_number(tickets):
         raise InvalidTicketCount("Tickets must be a whole number.")
     if tickets < 1:
         raise InvalidTicketCount("Tickets must be at least 1.")

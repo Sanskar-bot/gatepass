@@ -6,6 +6,7 @@ from app.domain.errors import (
 )
 from app.domain.models import Event, EventDetails
 from app.domain.ports import BookingRepository, Clock, EventRepository
+from app.domain.validation import is_whole_number
 
 
 class EventService:
@@ -21,7 +22,7 @@ class EventService:
 
     def create(self, details: EventDetails, *, seats: int) -> Event:
         """Create an event with the given details and number of seats."""
-        if not isinstance(seats, int) or isinstance(seats, bool) or seats < 0:
+        if not is_whole_number(seats) or seats < 0:
             raise InvalidSeatCount("Seats must be a whole number, 0 or more.")
         if details.starts_at <= self._clock.now():
             raise EventInPast("An event must start in the future.")
