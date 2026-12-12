@@ -95,3 +95,17 @@ def test_add_seats_increases_the_stored_count(events):
     events.add_seats(saved.id, 30)
 
     assert events.get(saved.id).seats_available == 150
+
+
+def test_try_reserve_seats_takes_seats_when_enough_are_left(events):
+    saved = events.add(new_event(seats_available=5))
+
+    assert events.try_reserve_seats(saved.id, 5) is True
+    assert events.get(saved.id).seats_available == 0
+
+
+def test_try_reserve_seats_refuses_when_too_few_are_left(events):
+    saved = events.add(new_event(seats_available=5))
+
+    assert events.try_reserve_seats(saved.id, 6) is False
+    assert events.get(saved.id).seats_available == 5
