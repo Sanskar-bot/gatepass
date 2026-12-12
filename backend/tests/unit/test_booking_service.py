@@ -36,3 +36,11 @@ def test_rejects_more_tickets_than_seats_left(service, events, bookings, make_ev
 
     assert events.get(event.id).seats_available == 3
     assert bookings.all() == []
+
+
+def test_booking_reduces_seats_left(service, events, make_event):
+    event = make_event(seats=10)
+
+    service.book(user_id=1, event_id=event.id, tickets=3)
+
+    assert events.get(event.id).seats_available == 7
