@@ -151,3 +151,20 @@ def test_update_allows_keeping_the_events_own_code(event_service):
     updated = event_service.update(created.id, details(code="BLR-DEVCONF-0214", name="Renamed"))
 
     assert updated.name == "Renamed"
+
+
+@pytest.mark.parametrize(
+    ("changes", "error"),
+    [
+        ({"starts_at": NOW}, EventInPast),
+        ({"ticket_price": Decimal("-1.00")}, InvalidTicketPrice),
+    ],
+    ids=["moved-into-the-past", "negative-price"],
+)
+def test_update_applies_the_same_rules_as_create(event_service, events, changes, error):
+    created = event_service.create(details(), seats=200)
+
+    with pytest.raises(error):
+        event_service.update(created.id, details(**changes))
+
+    assert events.get(created.id) == created
