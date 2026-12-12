@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -33,7 +33,21 @@ class SqlEventRepository:
         return _to_event(row)
 
     def update(self, event: Event) -> Event:
-        return event
+        # seats_available is left out on purpose: writing back a count read
+        # earlier would undo any booking made in between.
+        self._session.execute(
+            update(EventRow)
+            .where(EventRow.id == event.id)
+            .values(
+                code=event.code,
+                name=event.name,
+                venue=event.venue,
+                category=event.category.value,
+                starts_at=event.starts_at,
+                ticket_price=event.ticket_price,
+            )
+        )
+        return self.get(event.id)
 
     def get(self, event_id: int) -> Event | None:
         row = self._session.get(EventRow, event_id)
