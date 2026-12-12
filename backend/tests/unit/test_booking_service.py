@@ -87,3 +87,11 @@ def test_rejects_booking_once_event_has_started(service, events, bookings, make_
 
     assert events.get(event.id).seats_available == 10
     assert bookings.all() == []
+
+
+def test_booking_exactly_the_remaining_seats_works(service, events, make_event):
+    event = make_event(seats=4)
+
+    service.book(user_id=1, event_id=event.id, tickets=4)
+
+    assert events.get(event.id).seats_available == 0
