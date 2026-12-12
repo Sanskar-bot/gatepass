@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Numeric, String
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, MetaData, Numeric, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 # Rows are kept apart from the domain dataclasses; repositories map between them,
@@ -9,7 +9,17 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
 class Base(DeclarativeBase):
-    pass
+    # Named constraints let the repositories tell a duplicate code from a
+    # duplicate email when Postgres reports a unique violation.
+    metadata = MetaData(
+        naming_convention={
+            "ix": "ix_%(table_name)s_%(column_0_name)s",
+            "uq": "uq_%(table_name)s_%(column_0_name)s",
+            "ck": "ck_%(table_name)s_%(constraint_name)s",
+            "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+            "pk": "pk_%(table_name)s",
+        }
+    )
 
 
 class UserRow(Base):
@@ -25,8 +35,8 @@ class EventRow(Base):
     __tablename__ = "events"
     __table_args__ = (
         # Last line of defence; the repository should never let this fire.
-        CheckConstraint("seats_available >= 0", name="seats_available_not_negative"),
-        CheckConstraint("ticket_price >= 0", name="ticket_price_not_negative"),
+        CheckConstraint("seats_available >= 0", name="seats_not_negative"),
+        CheckConstraint("ticket_price >= 0", name="price_not_negative"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
