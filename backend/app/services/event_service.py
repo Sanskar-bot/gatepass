@@ -2,6 +2,7 @@ from dataclasses import replace
 
 from app.domain.errors import (
     DuplicateEventCode,
+    EventHasBookings,
     EventInPast,
     EventNotFound,
     InvalidSeatCount,
@@ -65,6 +66,9 @@ class EventService:
         """Delete an event that nobody has booked."""
         if self._events.get(event_id) is None:
             raise EventNotFound(f"Event {event_id} does not exist.")
+        # Cancelled bookings count too: they are the users' booking history.
+        if self._bookings.exists_for_event(event_id):
+            raise EventHasBookings("An event with bookings cannot be deleted.")
         self._events.delete(event_id)
 
     def _check_details(self, details: EventDetails) -> None:
