@@ -51,6 +51,9 @@ class SqlEventRepository:
     def delete(self, event_id: int) -> None:
         self._session.execute(delete(EventRow).where(EventRow.id == event_id))
 
+    def add_seats(self, event_id: int, seats: int) -> None:
+        return None
+
     def get(self, event_id: int) -> Event | None:
         row = self._session.get(EventRow, event_id)
         return None if row is None else _to_event(row)

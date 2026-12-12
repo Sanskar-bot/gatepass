@@ -87,3 +87,11 @@ def test_delete_removes_the_event(events):
     events.delete(saved.id)
 
     assert events.get(saved.id) is None
+
+
+def test_add_seats_increases_the_stored_count(events):
+    saved = events.add(new_event(seats_available=120))
+
+    events.add_seats(saved.id, 30)
+
+    assert events.get(saved.id).seats_available == 150
