@@ -58,3 +58,40 @@ history. The admin can move or rename the event instead.
 Price must be `>= 0`, so free meetups work. Create accepts 0 seats, so an
 event can be listed before seats go on sale; `add_seats` needs at least 1,
 because adding zero is always a mistake.
+
+## Rows are not domain objects
+`app/db/tables.py` holds SQLAlchemy rows; `app/domain/models.py` holds plain
+dataclasses; the repositories map between them. Mapping the dataclasses
+straight onto tables would save some code, but then the domain would import
+SQLAlchemy and unit tests would drag the ORM along.
+
+## Repository `update` never writes `seats_available`
+The UPDATE lists the detail columns only. An admin edit that wrote back the
+seat count it had read would silently undo any booking made between the read
+and the write. `add_seats` increments in SQL (`seats_available + n`) for the
+same reason.
+
+## Unique violations become domain errors in a savepoint
+The service checks for a duplicate code first, which gives a clear error in
+the common case. Two admins can still pass that check at the same moment, so
+the unique constraint has the last word. The write runs inside a savepoint,
+and a violation of `uq_events_code` or `uq_users_email` (named through a
+metadata naming convention) is raised as `DuplicateEventCode` or
+`DuplicateEmail`. The outer transaction stays usable either way.
+
+## Integration tests build the schema through Alembic
+The test database is migrated down and up at the start of each run instead of
+using `metadata.create_all`, so a broken migration fails the tests. Each test
+then runs inside a transaction that is rolled back.
+
+## Search escapes wildcards
+Name and venue use `ILIKE` with autoescape, so a user searching "50%" gets
+events with "50%" in the name, not everything starting with "50".
+
+## Local Postgres on Windows
+This machine has no Docker, and Smart App Control blocks unsigned native
+modules. Locally, a separate user-owned Postgres 18 cluster runs on port 5433,
+SQLAlchemy is installed without its C extensions, and psycopg uses its
+pure-Python implementation with the signed `libpq.dll` from the PostgreSQL
+install. CI and deployment use the normal binary wheels. None of this changes
+the code.
