@@ -51,6 +51,10 @@ class EventService:
         event = self._events.get(event_id)
         if event is None:
             raise EventNotFound(f"Event {event_id} does not exist.")
+        if details.starts_at <= self._clock.now():
+            raise EventInPast("An event must start in the future.")
+        if details.ticket_price < 0:
+            raise InvalidTicketPrice("Ticket price cannot be negative.")
         code = normalise_code(details.code)
         holder = self._events.get_by_code(code)
         if holder is not None and holder.id != event_id:
