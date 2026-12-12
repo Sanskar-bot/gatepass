@@ -26,6 +26,9 @@ class SqlEventRepository:
         row = self._session.get(EventRow, event_id)
         return None if row is None else _to_event(row)
 
+    def get_by_code(self, code: str) -> Event | None:
+        return None
+
 
 def _to_event(row: EventRow) -> Event:
     return Event(

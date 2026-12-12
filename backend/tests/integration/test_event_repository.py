@@ -35,3 +35,11 @@ def test_add_then_get_returns_the_same_event(events):
 
     assert loaded == new_event(id=saved.id)
     assert loaded.starts_at.utcoffset() is not None
+
+
+def test_get_by_code_finds_the_event(events):
+    saved = events.add(new_event(code="MUM-INDIE-0118"))
+    events.add(new_event(code="PUN-JAZZ-0207"))
+
+    assert events.get_by_code("MUM-INDIE-0118") == saved
+    assert events.get_by_code("NOPE-0000") is None
