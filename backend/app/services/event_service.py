@@ -1,4 +1,4 @@
-from app.domain.errors import DuplicateEventCode
+from app.domain.errors import DuplicateEventCode, EventInPast
 from app.domain.models import Event, EventDetails
 from app.domain.ports import BookingRepository, Clock, EventRepository
 
@@ -16,6 +16,8 @@ class EventService:
 
     def create(self, details: EventDetails, *, seats: int) -> Event:
         """Create an event with the given details and number of seats."""
+        if details.starts_at <= self._clock.now():
+            raise EventInPast("An event must start in the future.")
         code = normalise_code(details.code)
         if self._events.get_by_code(code) is not None:
             raise DuplicateEventCode(f"Event code {code} is already in use.")
