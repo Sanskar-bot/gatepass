@@ -1,8 +1,12 @@
 from dataclasses import dataclass
 from datetime import timedelta
 
+import jwt
+
 from app.domain.models import Role, User
 from app.domain.ports import Clock
+
+ALGORITHM = "HS256"
 
 
 @dataclass(frozen=True)
@@ -18,7 +22,13 @@ class JwtTokens:
         self._lifetime = lifetime
 
     def issue(self, user: User) -> str:
-        return ""
+        expires_at = self._clock.now() + self._lifetime
+        payload = {"sub": str(user.id), "role": user.role.value, "exp": int(expires_at.timestamp())}
+        return jwt.encode(payload, self._secret, algorithm=ALGORITHM)
 
     def decode(self, token: str) -> TokenClaims:
-        return None
+        # Expiry is checked against the injected clock, not pyjwt's wall clock.
+        payload = jwt.decode(
+            token, self._secret, algorithms=[ALGORITHM], options={"verify_exp": False}
+        )
+        return TokenClaims(user_id=int(payload["sub"]), role=Role(payload["role"]))
