@@ -197,3 +197,11 @@ def test_delete_rejects_an_event_that_has_bookings(
         event_service.delete(created.id)
 
     assert events.get(created.id) is not None
+
+
+def test_add_seats_increases_seats_available(event_service, events):
+    created = event_service.create(details(), seats=200)
+
+    event_service.add_seats(created.id, 50)
+
+    assert events.get(created.id).seats_available == 250

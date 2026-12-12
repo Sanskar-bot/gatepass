@@ -71,6 +71,9 @@ class EventService:
             raise EventHasBookings("An event with bookings cannot be deleted.")
         self._events.delete(event_id)
 
+    def add_seats(self, event_id: int, seats: int) -> Event:
+        """Add seats to an event and return it with the new total."""
+
     def _check_details(self, details: EventDetails) -> None:
         if details.starts_at <= self._clock.now():
             raise EventInPast("An event must start in the future.")
