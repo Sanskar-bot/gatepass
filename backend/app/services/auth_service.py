@@ -11,6 +11,8 @@ from app.domain.models import Role, User
 from app.domain.ports import PasswordHasher, TokenIssuer, UserRepository
 
 MIN_PASSWORD_LENGTH = 8
+# bcrypt only looks at the first 72 bytes and bcrypt 5 refuses longer input.
+MAX_PASSWORD_BYTES = 72
 # Deliberately loose: one @, no spaces, a dot in the domain. Real validation is
 # sending an email, which is out of scope here.
 EMAIL_SHAPE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
@@ -35,8 +37,7 @@ class AuthService:
 
     def register(self, *, email: str, password: str) -> User:
         """Create a user account with the default role."""
-        if len(password) < MIN_PASSWORD_LENGTH:
-            raise InvalidPassword(f"Password must be at least {MIN_PASSWORD_LENGTH} characters.")
+        _check_password(password)
         email = normalise_email(email)
         if not EMAIL_SHAPE.fullmatch(email):
             raise InvalidEmail("Enter an email address like name@example.com.")
@@ -62,3 +63,10 @@ class AuthService:
 
 def normalise_email(email: str) -> str:
     return email.strip().lower()
+
+
+def _check_password(password: str) -> None:
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise InvalidPassword(f"Password must be at least {MIN_PASSWORD_LENGTH} characters.")
+    if len(password.encode()) > MAX_PASSWORD_BYTES:
+        raise InvalidPassword(f"Password must be at most {MAX_PASSWORD_BYTES} bytes long.")
