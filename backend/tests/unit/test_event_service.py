@@ -4,7 +4,12 @@ from decimal import Decimal
 
 import pytest
 
-from app.domain.errors import DuplicateEventCode, EventInPast, InvalidTicketPrice
+from app.domain.errors import (
+    DuplicateEventCode,
+    EventInPast,
+    InvalidSeatCount,
+    InvalidTicketPrice,
+)
 from app.domain.models import Event, EventCategory, EventDetails
 from tests.unit.fakes import NOW
 
@@ -82,3 +87,11 @@ def test_create_allows_a_free_event(event_service):
     event = event_service.create(details(ticket_price=Decimal("0.00")), seats=100)
 
     assert event.ticket_price == Decimal("0.00")
+
+
+@pytest.mark.parametrize("seats", [-1, 2.5, True, None, "10"])
+def test_create_rejects_seats_that_are_not_a_whole_number_from_zero(event_service, events, seats):
+    with pytest.raises(InvalidSeatCount):
+        event_service.create(details(), seats=seats)
+
+    assert events.all() == []

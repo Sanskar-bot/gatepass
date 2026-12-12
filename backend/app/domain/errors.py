@@ -44,3 +44,7 @@ class EventInPast(DomainError):
 
 class InvalidTicketPrice(DomainError):
     code: str = "invalid_ticket_price"
+
+
+class InvalidSeatCount(DomainError):
+    code: str = "invalid_seat_count"
