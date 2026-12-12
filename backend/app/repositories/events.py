@@ -1,7 +1,7 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -49,7 +49,7 @@ class SqlEventRepository:
         return self.get(event.id)
 
     def delete(self, event_id: int) -> None:
-        return None
+        self._session.execute(delete(EventRow).where(EventRow.id == event_id))
 
     def get(self, event_id: int) -> Event | None:
         row = self._session.get(EventRow, event_id)
