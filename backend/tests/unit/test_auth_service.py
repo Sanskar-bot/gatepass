@@ -1,6 +1,11 @@
 import pytest
 
-from app.domain.errors import DuplicateEmail, InvalidEmail, InvalidPassword
+from app.domain.errors import (
+    DuplicateEmail,
+    InvalidCredentials,
+    InvalidEmail,
+    InvalidPassword,
+)
 from app.domain.models import Role, User
 from app.services.auth_service import LoginResult
 
@@ -58,3 +63,19 @@ def test_login_returns_the_user_and_a_token(auth_service):
     result = auth_service.login(email=" Asha@Example.com", password="correct horse")
 
     assert result == LoginResult(user=user, token=f"token-for-{user.id}")
+
+
+@pytest.mark.parametrize(
+    ("email", "password"),
+    [("asha@example.com", "wrong password"), ("nobody@example.com", "correct horse")],
+    ids=["wrong-password", "unknown-email"],
+)
+def test_login_gives_the_same_error_for_wrong_password_and_unknown_email(
+    auth_service, email, password
+):
+    auth_service.register(email="asha@example.com", password="correct horse")
+
+    with pytest.raises(InvalidCredentials) as caught:
+        auth_service.login(email=email, password=password)
+
+    assert caught.value.message == "Email or password is incorrect."

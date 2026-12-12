@@ -68,3 +68,7 @@ class InvalidPassword(DomainError):
 
 class InvalidEmail(DomainError):
     code: str = "invalid_email"
+
+
+class InvalidCredentials(DomainError):
+    code: str = "invalid_credentials"
