@@ -32,3 +32,17 @@ def test_register_ignores_an_attempt_to_sign_up_as_admin(client):
 
     assert response.status_code == 201
     assert response.json()["role"] == "user"
+
+
+def test_login_returns_a_bearer_token_and_the_user(client):
+    user = register(client).json()
+
+    response = client.post(
+        "/api/auth/login", json={"email": "asha@example.com", "password": "correct horse"}
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["token_type"] == "bearer"
+    assert body["access_token"].count(".") == 2
+    assert body["user"] == user
