@@ -10,7 +10,6 @@ class InvalidTicketCount(DomainError):
     code: str = "invalid_ticket_count"
 
 
-
 class EventNotFound(DomainError):
     code: str = "event_not_found"
 

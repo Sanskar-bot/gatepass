@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
@@ -7,12 +7,11 @@ import pytest
 from app.domain.models import Event, EventCategory
 from app.services.booking_service import BookingService
 from tests.unit.fakes import (
+    NOW,
     FixedClock,
     InMemoryBookingRepository,
     InMemoryEventRepository,
 )
-
-NOW = datetime(2026, 12, 11, 10, 0, tzinfo=UTC)
 
 
 @pytest.fixture

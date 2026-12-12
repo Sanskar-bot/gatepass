@@ -10,7 +10,7 @@ from app.domain.errors import (
     NotEnoughSeats,
 )
 from app.domain.models import Booking, BookingStatus
-from tests.unit.conftest import NOW
+from tests.unit.fakes import NOW
 
 
 @pytest.mark.parametrize("tickets", [0, -3])

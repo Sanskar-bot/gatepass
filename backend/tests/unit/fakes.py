@@ -1,6 +1,9 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
 from app.domain.models import Booking, Event
+
+# The fixed "current time" every unit test runs at.
+NOW = datetime(2026, 12, 11, 10, 0, tzinfo=UTC)
 
 
 class InMemoryEventRepository:
