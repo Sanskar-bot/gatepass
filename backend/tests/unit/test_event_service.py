@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.domain.errors import DuplicateEventCode, EventInPast
+from app.domain.errors import DuplicateEventCode, EventInPast, InvalidTicketPrice
 from app.domain.models import Event, EventCategory, EventDetails
 from tests.unit.fakes import NOW
 
@@ -67,5 +67,12 @@ def test_create_compares_codes_ignoring_case_and_spaces(event_service):
 def test_create_rejects_an_event_that_is_not_in_the_future(event_service, events, starts_at):
     with pytest.raises(EventInPast):
         event_service.create(details(starts_at=starts_at), seats=100)
+
+    assert events.all() == []
+
+
+def test_create_rejects_a_negative_price(event_service, events):
+    with pytest.raises(InvalidTicketPrice):
+        event_service.create(details(ticket_price=Decimal("-0.01")), seats=100)
 
     assert events.all() == []

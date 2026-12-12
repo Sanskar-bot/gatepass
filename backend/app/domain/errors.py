@@ -40,3 +40,7 @@ class DuplicateEventCode(DomainError):
 
 class EventInPast(DomainError):
     code: str = "event_in_past"
+
+
+class InvalidTicketPrice(DomainError):
+    code: str = "invalid_ticket_price"
