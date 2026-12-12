@@ -143,3 +143,11 @@ def test_update_rejects_a_code_used_by_another_event(event_service, events):
         event_service.update(other.id, details(code="blr-devconf-0214"))
 
     assert events.get(other.id).code == "MUM-INDIE-0118"
+
+
+def test_update_allows_keeping_the_events_own_code(event_service):
+    created = event_service.create(details(code="BLR-DEVCONF-0214"), seats=200)
+
+    updated = event_service.update(created.id, details(code="BLR-DEVCONF-0214", name="Renamed"))
+
+    assert updated.name == "Renamed"
