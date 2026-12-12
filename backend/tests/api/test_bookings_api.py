@@ -5,6 +5,7 @@ from unittest.mock import ANY
 import pytest
 
 from app.domain.models import Event, EventCategory
+from app.repositories.bookings import SqlBookingRepository
 from app.repositories.events import SqlEventRepository
 from tests.api.conftest import API_NOW
 
@@ -78,3 +79,35 @@ def test_booking_needs_a_token(client, make_event):
     response = client.post(f"/api/events/{event.id}/book", json={"tickets": 1})
 
     assert response.status_code == 401
+
+
+def test_my_bookings_are_newest_first_with_event_details_and_can_cancel(
+    client, session, clock, make_event, login_as
+):
+    asha = login_as("asha@example.com")
+    ravi = login_as("ravi@example.com")
+    soon = make_event(code="SOON", starts_in=timedelta(days=1))
+    later = make_event(code="LATER", starts_in=timedelta(days=9))
+    book = client.post
+
+    started_booking = book(f"/api/events/{soon.id}/book", json={"tickets": 1}, headers=asha).json()
+    clock.advance(timedelta(minutes=1))
+    cancelled = book(f"/api/events/{later.id}/book", json={"tickets": 2}, headers=asha).json()
+    SqlBookingRepository(session).try_mark_cancelled(cancelled["id"])
+    clock.advance(timedelta(minutes=1))
+    open_booking = book(f"/api/events/{later.id}/book", json={"tickets": 3}, headers=asha).json()
+    book(f"/api/events/{later.id}/book", json={"tickets": 1}, headers=ravi)
+    clock.advance(timedelta(days=2))  # SOON has now started
+
+    response = client.get("/api/bookings/me", headers=asha)
+
+    assert response.status_code == 200
+    rows = response.json()
+    assert [row["id"] for row in rows] == [
+        open_booking["id"],
+        cancelled["id"],
+        started_booking["id"],
+    ]
+    assert [row["can_cancel"] for row in rows] == [True, False, False]
+    assert rows[0]["event"]["code"] == "LATER"
+    assert rows[0]["total_price"] == "1950.00"
