@@ -176,3 +176,8 @@ def test_delete_removes_an_event(event_service, events):
     event_service.delete(created.id)
 
     assert events.get(created.id) is None
+
+
+def test_delete_rejects_an_unknown_event(event_service):
+    with pytest.raises(EventNotFound):
+        event_service.delete(999)

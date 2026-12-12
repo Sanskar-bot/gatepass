@@ -22,7 +22,7 @@ class InMemoryEventRepository:
         return event
 
     def delete(self, event_id: int) -> None:
-        del self._items[event_id]
+        self._items.pop(event_id, None)
 
     def get(self, event_id: int) -> Event | None:
         return self._items.get(event_id)
