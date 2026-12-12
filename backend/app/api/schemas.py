@@ -4,7 +4,15 @@ from typing import Annotated
 
 from pydantic import AwareDatetime, BaseModel, Field, StrictInt, field_serializer
 
-from app.domain.models import Event, EventCategory, EventDetails, Role, User
+from app.domain.models import (
+    Booking,
+    BookingStatus,
+    Event,
+    EventCategory,
+    EventDetails,
+    Role,
+    User,
+)
 
 
 class Credentials(BaseModel):
@@ -82,4 +90,33 @@ class EventOut(BaseModel):
             seats_available=event.seats_available,
             is_sold_out=event.seats_available == 0,
             has_started=event.has_started(now),
+        )
+
+
+class BookingIn(BaseModel):
+    # StrictInt: JSON true or "2" must not slip through as a ticket count.
+    tickets: StrictInt
+
+
+class BookingOut(BaseModel):
+    id: int
+    event_id: int
+    tickets: int
+    total_price: Decimal
+    booked_at: datetime
+    status: BookingStatus
+
+    @field_serializer("booked_at")
+    def _in_utc(self, value: datetime) -> str:
+        return value.astimezone(UTC).isoformat()
+
+    @classmethod
+    def from_booking(cls, booking: Booking) -> "BookingOut":
+        return cls(
+            id=booking.id,
+            event_id=booking.event_id,
+            tickets=booking.tickets,
+            total_price=booking.total_price,
+            booked_at=booking.booked_at,
+            status=booking.status,
         )

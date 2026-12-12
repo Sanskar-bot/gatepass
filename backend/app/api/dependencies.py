@@ -16,6 +16,7 @@ from app.repositories.users import SqlUserRepository
 from app.security.passwords import BcryptPasswordHasher
 from app.security.tokens import JwtTokens
 from app.services.auth_service import AuthService
+from app.services.booking_service import BookingService
 from app.services.event_service import EventService
 
 
@@ -83,3 +84,10 @@ def get_event_service(
     clock: Annotated[Clock, Depends(get_clock)],
 ) -> EventService:
     return EventService(SqlEventRepository(session), SqlBookingRepository(session), clock)
+
+
+def get_booking_service(
+    session: Annotated[Session, Depends(get_session)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> BookingService:
+    return BookingService(SqlEventRepository(session), SqlBookingRepository(session), clock)
