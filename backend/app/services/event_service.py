@@ -27,13 +27,9 @@ class EventService:
         """Create an event with the given details and number of seats."""
         if not is_whole_number(seats) or seats < 0:
             raise InvalidSeatCount("Seats must be a whole number, 0 or more.")
-        if details.starts_at <= self._clock.now():
-            raise EventInPast("An event must start in the future.")
-        if details.ticket_price < 0:
-            raise InvalidTicketPrice("Ticket price cannot be negative.")
+        self._check_details(details)
         code = normalise_code(details.code)
-        if self._events.get_by_code(code) is not None:
-            raise DuplicateEventCode(f"Event code {code} is already in use.")
+        self._check_code_is_free(code)
         event = Event(
             id=None,
             code=code,
@@ -51,14 +47,9 @@ class EventService:
         event = self._events.get(event_id)
         if event is None:
             raise EventNotFound(f"Event {event_id} does not exist.")
-        if details.starts_at <= self._clock.now():
-            raise EventInPast("An event must start in the future.")
-        if details.ticket_price < 0:
-            raise InvalidTicketPrice("Ticket price cannot be negative.")
+        self._check_details(details)
         code = normalise_code(details.code)
-        holder = self._events.get_by_code(code)
-        if holder is not None and holder.id != event_id:
-            raise DuplicateEventCode(f"Event code {code} is already in use.")
+        self._check_code_is_free(code, ignoring=event_id)
         changed = replace(
             event,
             code=code,
@@ -69,6 +60,17 @@ class EventService:
             ticket_price=details.ticket_price,
         )
         return self._events.update(changed)
+
+    def _check_details(self, details: EventDetails) -> None:
+        if details.starts_at <= self._clock.now():
+            raise EventInPast("An event must start in the future.")
+        if details.ticket_price < 0:
+            raise InvalidTicketPrice("Ticket price cannot be negative.")
+
+    def _check_code_is_free(self, code: str, *, ignoring: int | None = None) -> None:
+        holder = self._events.get_by_code(code)
+        if holder is not None and holder.id != ignoring:
+            raise DuplicateEventCode(f"Event code {code} is already in use.")
 
 
 def normalise_code(code: str) -> str:
