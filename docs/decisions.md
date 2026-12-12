@@ -140,3 +140,42 @@ Postgres returns `timestamptz` in the server's zone (`+05:30` on the dev
 machine, UTC in CI). Responses convert to UTC and print `+00:00`, so the
 output doesn't depend on where the database runs. Requests must send an
 offset; a naive "19:00" is rejected as ambiguous.
+
+## The overbooking fix: one conditional UPDATE
+`try_reserve_seats` started as the obvious code: load the event, check
+`seats_available >= tickets` in Python, subtract, flush. A test with 20
+threads, each with its own committing session and all released by one
+`threading.Barrier`, booked 1 ticket each against 5 seats. It failed 5 runs
+out of 5, selling 6 to 11 tickets. The seat count still read 0 every time,
+because each request wrote back its own stale number, so the oversell was
+invisible from the event row.
+
+The fix is one statement:
+
+    UPDATE events SET seats_available = seats_available - :n
+    WHERE id = :id AND seats_available >= :n
+
+It succeeds only when `rowcount == 1`. Postgres takes the row lock for the
+UPDATE and re-checks the WHERE against the latest committed row after waiting,
+so a request that no longer fits matches zero rows. Alternatives considered:
+- `SELECT ... FOR UPDATE`: also correct, but two round trips and a lock held
+  across Python code.
+- SERIALIZABLE isolation: correct, but losers get serialization errors that
+  need a retry loop.
+- An application lock: breaks as soon as there are two app processes.
+The `CHECK (seats_available >= 0)` constraint stays as a last line of
+defence.
+
+## Cancellation got the same fix, found the same way
+`try_mark_cancelled` is `UPDATE bookings SET status = 'cancelled' WHERE id =
+:id AND status = 'confirmed'`. Its concurrency test (one 2-ticket booking,
+many threads cancelling at once) did not fail with 20 threads. At 80 it
+failed 3 runs out of 5, with up to 4 cancels succeeding and the seats
+returned 4 times. The test keeps 80 threads and also asserts that every
+thread reported back, so a crashed thread can't pass unnoticed.
+
+## `synchronize_session="fetch"` on the conditional updates
+These UPDATEs bypass the ORM objects already loaded in the session (the
+service loads the event before reserving). `"fetch"` uses `RETURNING` to
+bring the new values into those objects, so a later read in the same request
+doesn't see the stale count.
