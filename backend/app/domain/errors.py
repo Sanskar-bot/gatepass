@@ -13,3 +13,7 @@ class InvalidTicketCount(DomainError):
 
 class EventNotFound(DomainError):
     code: str = "event_not_found"
+
+
+class NotEnoughSeats(DomainError):
+    code: str = "not_enough_seats"
