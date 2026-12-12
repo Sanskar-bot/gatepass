@@ -11,3 +11,6 @@ class Settings(BaseSettings):
     token_lifetime_minutes: int = 120
     bcrypt_rounds: int = 12
     cors_origins: list[str] = ["http://localhost:5173"]
+    # Used only by `python -m app.seed`.
+    admin_email: str | None = None
+    admin_password: str | None = None
