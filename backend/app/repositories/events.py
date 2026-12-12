@@ -60,6 +60,10 @@ class SqlEventRepository:
             statement = statement.where(EventRow.venue.icontains(criteria.venue, autoescape=True))
         if criteria.category:
             statement = statement.where(EventRow.category == criteria.category.value)
+        if criteria.starts_from is not None:
+            statement = statement.where(EventRow.starts_at >= criteria.starts_from)
+        if criteria.starts_to is not None:
+            statement = statement.where(EventRow.starts_at <= criteria.starts_to)
         statement = statement.order_by(EventRow.starts_at, EventRow.id)
         return [_to_event(row) for row in self._session.scalars(statement)]
 
