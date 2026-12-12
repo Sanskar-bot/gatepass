@@ -1,6 +1,10 @@
+from decimal import Decimal
+
 import pytest
 
 from app.domain.errors import EventNotFound, InvalidTicketCount, NotEnoughSeats
+from app.domain.models import Booking, BookingStatus
+from tests.unit.conftest import NOW
 
 
 @pytest.mark.parametrize("tickets", [0, -3])
@@ -44,3 +48,21 @@ def test_booking_reduces_seats_left(service, events, make_event):
     service.book(user_id=1, event_id=event.id, tickets=3)
 
     assert events.get(event.id).seats_available == 7
+
+
+def test_booking_is_saved_as_confirmed(service, bookings, make_event):
+    event = make_event(seats=10, price="750.00")
+
+    booking = service.book(user_id=42, event_id=event.id, tickets=2)
+
+    expected = Booking(
+        id=1,
+        user_id=42,
+        event_id=event.id,
+        tickets=2,
+        total_price=Decimal("1500.00"),
+        booked_at=NOW,
+        status=BookingStatus.CONFIRMED,
+    )
+    assert booking == expected
+    assert bookings.all() == [expected]
