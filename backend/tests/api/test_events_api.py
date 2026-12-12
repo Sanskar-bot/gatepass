@@ -1,3 +1,5 @@
+from unittest.mock import ANY
+
 EVENT = {
     "code": "BLR-DEVCONF-0214",
     "name": "Bengaluru Dev Conference",
@@ -27,9 +29,8 @@ def test_an_admin_creates_an_event(client, admin_headers):
     response = client.post("/api/events", json=EVENT, headers=admin_headers)
 
     assert response.status_code == 201
-    body = response.json()
-    assert body == {
-        "id": body["id"],
+    assert response.json() == {
+        "id": ANY,
         "code": "BLR-DEVCONF-0214",
         "name": "Bengaluru Dev Conference",
         "venue": "NIMHANS Convention Centre",
