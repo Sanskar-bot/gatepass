@@ -22,3 +22,13 @@ def test_register_with_a_used_email_is_a_409_in_the_error_shape(client):
             "message": "An account with this email already exists.",
         }
     }
+
+
+def test_register_ignores_an_attempt_to_sign_up_as_admin(client):
+    response = client.post(
+        "/api/auth/register",
+        json={"email": "sneaky@example.com", "password": "correct horse", "role": "admin"},
+    )
+
+    assert response.status_code == 201
+    assert response.json()["role"] == "user"
