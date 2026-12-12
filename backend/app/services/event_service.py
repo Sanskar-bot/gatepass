@@ -51,9 +51,12 @@ class EventService:
         event = self._events.get(event_id)
         if event is None:
             raise EventNotFound(f"Event {event_id} does not exist.")
+        code = normalise_code(details.code)
+        if self._events.get_by_code(code) is not None:
+            raise DuplicateEventCode(f"Event code {code} is already in use.")
         changed = replace(
             event,
-            code=normalise_code(details.code),
+            code=code,
             name=details.name,
             venue=details.venue,
             category=details.category,
