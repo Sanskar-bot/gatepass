@@ -158,3 +158,23 @@ def test_search_with_a_back_to_front_price_range_is_400(client, user_headers):
 
     assert response.status_code == 400
     assert response.json()["error"]["code"] == "invalid_search_range"
+
+
+def test_an_admin_updates_an_event_but_not_its_seats(client, admin_headers):
+    created = client.post("/api/events", json=EVENT, headers=admin_headers).json()
+    changes = EVENT | {"name": "Dev Conference 2027", "ticket_price": "1750.50", "seats": 5}
+
+    response = client.put(f"/api/events/{created['id']}", json=changes, headers=admin_headers)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["name"] == "Dev Conference 2027"
+    assert body["ticket_price"] == "1750.50"
+    assert body["seats_available"] == 200
+
+
+def test_updating_an_unknown_event_is_404(client, admin_headers):
+    response = client.put("/api/events/999999", json=EVENT, headers=admin_headers)
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "event_not_found"
