@@ -1,8 +1,13 @@
+from datetime import datetime, timedelta
+from decimal import Decimal
 from unittest.mock import ANY
 
 from sqlalchemy import delete, update
 
 from app.db.tables import UserRow
+from app.domain.models import Event, EventCategory
+from app.repositories.events import SqlEventRepository
+from tests.api.conftest import API_NOW
 
 EVENT = {
     "code": "BLR-DEVCONF-0214",
@@ -75,3 +80,32 @@ def test_a_token_for_a_deleted_user_is_401(client, session, user_headers):
     response = client.post("/api/events", json=EVENT, headers=user_headers)
 
     assert response.status_code == 401
+
+
+def add_event(session, code: str, starts_at: datetime, **changes) -> Event:
+    fields = {
+        "id": None,
+        "code": code,
+        "name": f"Event {code}",
+        "venue": "Somewhere",
+        "category": EventCategory.CONCERT,
+        "starts_at": starts_at,
+        "ticket_price": Decimal("500.00"),
+        "seats_available": 50,
+    }
+    return SqlEventRepository(session).add(Event(**(fields | changes)))
+
+
+def test_listing_events_shows_upcoming_ones_soonest_first(client, session, user_headers):
+    add_event(session, "LATER", API_NOW + timedelta(days=9))
+    add_event(session, "PAST", API_NOW - timedelta(days=1))
+    add_event(session, "SOON", API_NOW + timedelta(hours=2))
+
+    response = client.get("/api/events", headers=user_headers)
+
+    assert response.status_code == 200
+    assert [event["code"] for event in response.json()] == ["SOON", "LATER"]
+
+
+def test_listing_events_needs_a_token(client):
+    assert client.get("/api/events").status_code == 401
