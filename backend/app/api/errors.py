@@ -1,6 +1,7 @@
 from http import HTTPStatus
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -52,6 +53,18 @@ async def _domain_error(request: Request, error: errors.DomainError) -> JSONResp
     return JSONResponse(error_body(error.code, error.message), status_code=status)
 
 
+async def _validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
+    fields = {}
+    for problem in error.errors():
+        # loc looks like ("body", "tickets") or ("query", "min_price").
+        name = ".".join(str(part) for part in problem["loc"][1:]) or problem["loc"][0]
+        fields.setdefault(name, problem["msg"])
+    body = error_body("validation_error", "Some fields are missing or have the wrong type.")
+    body["error"]["fields"] = fields
+    return JSONResponse(body, status_code=422)
+
+
 def install_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(errors.DomainError, _domain_error)
+    app.add_exception_handler(RequestValidationError, _validation_error)
     app.add_exception_handler(StarletteHTTPException, _http_error)
