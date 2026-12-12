@@ -1,3 +1,4 @@
+from app.domain.errors import DuplicateEventCode
 from app.domain.models import Event, EventDetails
 from app.domain.ports import BookingRepository, Clock, EventRepository
 
@@ -15,6 +16,8 @@ class EventService:
 
     def create(self, details: EventDetails, *, seats: int) -> Event:
         """Create an event with the given details and number of seats."""
+        if self._events.get_by_code(details.code) is not None:
+            raise DuplicateEventCode(f"Event code {details.code} is already in use.")
         event = Event(
             id=None,
             code=details.code,
