@@ -1,4 +1,4 @@
-from app.domain.errors import EventNotFound, InvalidTicketCount
+from app.domain.errors import EventNotFound, InvalidTicketCount, NotEnoughSeats
 from app.domain.models import Booking
 from app.domain.ports import BookingRepository, Clock, EventRepository
 
@@ -23,4 +23,6 @@ class BookingService:
             raise InvalidTicketCount("Tickets must be at least 1.")
         if self._events.get(event_id) is None:
             raise EventNotFound(f"Event {event_id} does not exist.")
+        if not self._events.try_reserve_seats(event_id, tickets):
+            raise NotEnoughSeats(f"Not enough seats left for {tickets} tickets.")
         return None
