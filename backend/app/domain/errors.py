@@ -28,3 +28,7 @@ class BookingNotFound(DomainError):
 
 class NotBookingOwner(DomainError):
     code: str = "not_booking_owner"
+
+
+class BookingAlreadyCancelled(DomainError):
+    code: str = "booking_already_cancelled"

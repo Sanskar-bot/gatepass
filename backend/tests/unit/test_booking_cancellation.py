@@ -1,6 +1,6 @@
 import pytest
 
-from app.domain.errors import BookingNotFound, NotBookingOwner
+from app.domain.errors import BookingAlreadyCancelled, BookingNotFound, NotBookingOwner
 from app.domain.models import BookingStatus
 
 
@@ -29,4 +29,15 @@ def test_cancelling_marks_booking_cancelled_and_returns_seats(
 
     assert cancelled.status == BookingStatus.CANCELLED
     assert bookings.get(booking.id).status == BookingStatus.CANCELLED
+    assert events.get(event.id).seats_available == 10
+
+
+def test_rejects_cancelling_twice_without_returning_seats_twice(service, events, make_event):
+    event = make_event(seats=10)
+    booking = service.book(user_id=1, event_id=event.id, tickets=3)
+    service.cancel(user_id=1, booking_id=booking.id)
+
+    with pytest.raises(BookingAlreadyCancelled):
+        service.cancel(user_id=1, booking_id=booking.id)
+
     assert events.get(event.id).seats_available == 10
