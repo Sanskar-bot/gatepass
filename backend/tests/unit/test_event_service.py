@@ -7,6 +7,7 @@ import pytest
 from app.domain.errors import (
     DuplicateEventCode,
     EventInPast,
+    EventNotFound,
     InvalidSeatCount,
     InvalidTicketPrice,
 )
@@ -101,3 +102,8 @@ def test_create_allows_zero_seats(event_service):
     event = event_service.create(details(), seats=0)
 
     assert event.seats_available == 0
+
+
+def test_update_rejects_an_unknown_event(event_service):
+    with pytest.raises(EventNotFound):
+        event_service.update(999, details())

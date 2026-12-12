@@ -43,6 +43,10 @@ class EventService:
         )
         return self._events.add(event)
 
+    def update(self, event_id: int, details: EventDetails) -> Event:
+        """Change an event's details. Seats can only move through bookings and add_seats."""
+        return None
+
 
 def normalise_code(code: str) -> str:
     return code.strip().upper()
