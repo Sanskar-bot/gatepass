@@ -53,7 +53,9 @@ class SqlEventRepository:
         self._session.execute(delete(EventRow).where(EventRow.id == event_id))
 
     def search(self, criteria: EventSearch, now: datetime) -> list[Event]:
-        return []
+        statement = select(EventRow).where(EventRow.starts_at > now)
+        statement = statement.order_by(EventRow.starts_at, EventRow.id)
+        return [_to_event(row) for row in self._session.scalars(statement)]
 
     def try_reserve_seats(self, event_id: int, tickets: int) -> bool:
         row = self._session.get(EventRow, event_id)
