@@ -63,6 +63,8 @@ class EventService:
 
     def delete(self, event_id: int) -> None:
         """Delete an event that nobody has booked."""
+        if self._events.get(event_id) is None:
+            raise EventNotFound(f"Event {event_id} does not exist.")
         self._events.delete(event_id)
 
     def _check_details(self, details: EventDetails) -> None:
