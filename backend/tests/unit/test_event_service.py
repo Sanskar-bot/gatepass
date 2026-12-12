@@ -76,3 +76,9 @@ def test_create_rejects_a_negative_price(event_service, events):
         event_service.create(details(ticket_price=Decimal("-0.01")), seats=100)
 
     assert events.all() == []
+
+
+def test_create_allows_a_free_event(event_service):
+    event = event_service.create(details(ticket_price=Decimal("0.00")), seats=100)
+
+    assert event.ticket_price == Decimal("0.00")
