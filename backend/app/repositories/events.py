@@ -70,12 +70,17 @@ class SqlEventRepository:
         return [event_from_row(row) for row in self._session.scalars(statement)]
 
     def try_reserve_seats(self, event_id: int, tickets: int) -> bool:
-        row = self._session.get(EventRow, event_id)
-        if row is None or row.seats_available < tickets:
-            return False
-        row.seats_available -= tickets
-        self._session.flush()
-        return True
+        # One conditional UPDATE: the check and the subtraction happen in a
+        # single statement under the row lock, so two requests can't both see
+        # the last seats as free. Reading, checking in Python and writing back
+        # sold 6-11 tickets for 5 seats under the concurrency test.
+        result = self._session.execute(
+            update(EventRow)
+            .where(EventRow.id == event_id, EventRow.seats_available >= tickets)
+            .values(seats_available=EventRow.seats_available - tickets)
+            .execution_options(synchronize_session="fetch")
+        )
+        return result.rowcount == 1
 
     def add_seats(self, event_id: int, seats: int) -> None:
         # Incrementing in SQL means a concurrent booking is never overwritten.
