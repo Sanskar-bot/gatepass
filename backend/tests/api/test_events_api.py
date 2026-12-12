@@ -14,3 +14,10 @@ def test_creating_an_event_without_a_token_is_401(client):
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "not_authenticated"
+
+
+def test_creating_an_event_as_a_regular_user_is_403(client, user_headers):
+    response = client.post("/api/events", json=EVENT, headers=user_headers)
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "admin_only"
