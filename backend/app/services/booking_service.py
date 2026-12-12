@@ -1,4 +1,5 @@
 from app.domain.errors import (
+    BookingNotFound,
     EventAlreadyStarted,
     EventNotFound,
     InvalidTicketCount,
@@ -43,7 +44,10 @@ class BookingService:
 
     def cancel(self, *, user_id: int, booking_id: int) -> Booking:
         """Cancel the user's booking and give its seats back to the event."""
-        return None
+        booking = self._bookings.get(booking_id)
+        if booking is None:
+            raise BookingNotFound(f"Booking {booking_id} does not exist.")
+        return booking
 
 
 def _check_ticket_count(tickets: object) -> None:
