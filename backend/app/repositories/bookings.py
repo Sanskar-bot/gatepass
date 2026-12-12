@@ -1,3 +1,4 @@
+from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
 from app.db.tables import BookingRow
@@ -26,7 +27,8 @@ class SqlBookingRepository:
         return None if row is None else _to_booking(row)
 
     def exists_for_event(self, event_id: int) -> bool:
-        return False
+        statement = select(exists().where(BookingRow.event_id == event_id))
+        return bool(self._session.scalar(statement))
 
     def try_mark_cancelled(self, booking_id: int) -> bool:
         row = self._session.get(BookingRow, booking_id)
