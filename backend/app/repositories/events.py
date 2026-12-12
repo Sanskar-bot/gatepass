@@ -1,3 +1,6 @@
+from collections.abc import Iterator
+from contextlib import contextmanager
+
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -22,20 +25,14 @@ class SqlEventRepository:
             ticket_price=event.ticket_price,
             seats_available=event.seats_available,
         )
-        try:
-            # A savepoint keeps the outer transaction usable if the insert fails.
-            with self._session.begin_nested():
-                self._session.add(row)
-        except IntegrityError as error:
-            if violates(error, "uq_events_code"):
-                raise DuplicateEventCode(f"Event code {event.code} is already in use.") from error
-            raise
+        with self._duplicate_code_as_domain_error(event.code):
+            self._session.add(row)
         return _to_event(row)
 
     def update(self, event: Event) -> Event:
         # seats_available is left out on purpose: writing back a count read
         # earlier would undo any booking made in between.
-        self._session.execute(
+        statement = (
             update(EventRow)
             .where(EventRow.id == event.id)
             .values(
@@ -47,6 +44,8 @@ class SqlEventRepository:
                 ticket_price=event.ticket_price,
             )
         )
+        with self._duplicate_code_as_domain_error(event.code):
+            self._session.execute(statement)
         return self.get(event.id)
 
     def get(self, event_id: int) -> Event | None:
@@ -56,6 +55,17 @@ class SqlEventRepository:
     def get_by_code(self, code: str) -> Event | None:
         row = self._session.scalars(select(EventRow).where(EventRow.code == code)).one_or_none()
         return None if row is None else _to_event(row)
+
+    @contextmanager
+    def _duplicate_code_as_domain_error(self, code: str) -> Iterator[None]:
+        try:
+            # A savepoint keeps the outer transaction usable if the write fails.
+            with self._session.begin_nested():
+                yield
+        except IntegrityError as error:
+            if violates(error, "uq_events_code"):
+                raise DuplicateEventCode(f"Event code {code} is already in use.") from error
+            raise
 
 
 def _to_event(row: EventRow) -> Event:
