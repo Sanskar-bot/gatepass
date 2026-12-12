@@ -8,7 +8,7 @@ from app.domain.errors import (
     InvalidSeatCount,
     InvalidTicketPrice,
 )
-from app.domain.models import Event, EventDetails
+from app.domain.models import Event, EventDetails, EventSearch
 from app.domain.ports import BookingRepository, Clock, EventRepository
 from app.domain.validation import is_whole_number
 
@@ -42,6 +42,10 @@ class EventService:
             seats_available=seats,
         )
         return self._events.add(event)
+
+    def search(self, criteria: EventSearch) -> list[Event]:
+        """Find upcoming events that match every given filter."""
+        return self._events.search(criteria, self._clock.now())
 
     def update(self, event_id: int, details: EventDetails) -> Event:
         """Change an event's details. Seats can only move through bookings and add_seats."""

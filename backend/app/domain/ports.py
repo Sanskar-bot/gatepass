@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Protocol
 
-from app.domain.models import Booking, Event, User
+from app.domain.models import Booking, Event, EventSearch, User
 
 
 class EventRepository(Protocol):
@@ -14,6 +14,8 @@ class EventRepository(Protocol):
     def get(self, event_id: int) -> Event | None: ...
 
     def get_by_code(self, code: str) -> Event | None: ...
+
+    def search(self, criteria: EventSearch, now: datetime) -> list[Event]: ...
 
     def try_reserve_seats(self, event_id: int, tickets: int) -> bool: ...
 
