@@ -205,3 +205,8 @@ def test_add_seats_increases_seats_available(event_service, events):
     event_service.add_seats(created.id, 50)
 
     assert events.get(created.id).seats_available == 250
+
+
+def test_add_seats_rejects_an_unknown_event(event_service):
+    with pytest.raises(EventNotFound):
+        event_service.add_seats(999, 50)
