@@ -75,3 +75,9 @@ def update_event(
     event = events.update(event_id, body.to_details())
     session.commit()
     return EventOut.from_event(event, clock.now())
+
+
+@router.delete("/{event_id}", status_code=204)
+def delete_event(event_id: int, admin: AdminUser, events: Events, session: DbSession) -> None:
+    events.delete(event_id)
+    session.commit()
