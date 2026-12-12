@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.tables import EventRow
@@ -27,7 +28,8 @@ class SqlEventRepository:
         return None if row is None else _to_event(row)
 
     def get_by_code(self, code: str) -> Event | None:
-        return None
+        row = self._session.scalars(select(EventRow).where(EventRow.code == code)).one_or_none()
+        return None if row is None else _to_event(row)
 
 
 def _to_event(row: EventRow) -> Event:
