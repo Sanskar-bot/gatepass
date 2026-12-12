@@ -79,3 +79,11 @@ def test_login_gives_the_same_error_for_wrong_password_and_unknown_email(
         auth_service.login(email=email, password=password)
 
     assert caught.value.message == "Email or password is incorrect."
+
+
+@pytest.mark.parametrize("password", ["a" * 73, "पासवर्ड" * 4], ids=["73-ascii", "84-bytes-hindi"])
+def test_register_rejects_a_password_longer_than_72_bytes(auth_service, users, password):
+    with pytest.raises(InvalidPassword):
+        auth_service.register(email="asha@example.com", password=password)
+
+    assert users.all() == []
