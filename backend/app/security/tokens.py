@@ -28,10 +28,17 @@ class JwtTokens:
         return jwt.encode(payload, self._secret, algorithm=ALGORITHM)
 
     def decode(self, token: str) -> TokenClaims:
-        # Expiry is checked against the injected clock, not pyjwt's wall clock.
-        payload = jwt.decode(
-            token, self._secret, algorithms=[ALGORITHM], options={"verify_exp": False}
-        )
+        try:
+            # Expiry is checked against the injected clock, not pyjwt's wall clock.
+            payload = jwt.decode(
+                token,
+                self._secret,
+                algorithms=[ALGORITHM],
+                options={"verify_exp": False, "require": ["sub", "role", "exp"]},
+            )
+            claims = TokenClaims(user_id=int(payload["sub"]), role=Role(payload["role"]))
+        except (jwt.InvalidTokenError, ValueError) as error:
+            raise InvalidToken("Your session is not valid. Log in again.") from error
         if payload["exp"] <= self._clock.now().timestamp():
             raise InvalidToken("Your session has expired. Log in again.")
-        return TokenClaims(user_id=int(payload["sub"]), role=Role(payload["role"]))
+        return claims
