@@ -46,3 +46,16 @@ def test_login_returns_a_bearer_token_and_the_user(client):
     assert body["token_type"] == "bearer"
     assert body["access_token"].count(".") == 2
     assert body["user"] == user
+
+
+def test_login_failures_are_the_same_401_for_any_wrong_detail(client):
+    register(client)
+    wrong_password = client.post(
+        "/api/auth/login", json={"email": "asha@example.com", "password": "not the one"}
+    )
+    unknown_email = client.post(
+        "/api/auth/login", json={"email": "nobody@example.com", "password": "correct horse"}
+    )
+
+    assert wrong_password.status_code == unknown_email.status_code == 401
+    assert wrong_password.json() == unknown_email.json()
