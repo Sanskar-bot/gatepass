@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from unittest.mock import ANY
 
+import pytest
 from sqlalchemy import delete, update
 
 from app.db.tables import UserRow
@@ -218,3 +219,37 @@ def test_an_event_with_no_seats_left_is_marked_sold_out(client, session, user_he
     [event] = client.get("/api/events", headers=user_headers).json()
 
     assert event["is_sold_out"] is True
+
+
+def test_an_admin_adds_seats(client, session, admin_headers):
+    event = add_event(session, "GROW", API_NOW + timedelta(days=3), seats_available=10)
+
+    response = client.post(
+        f"/api/events/{event.id}/add-seats", json={"seats": 50}, headers=admin_headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["seats_available"] == 60
+
+
+@pytest.mark.parametrize(
+    ("body", "status"), [({"seats": 0}, 400), ({"seats": True}, 422)], ids=["zero", "bool"]
+)
+def test_adding_an_invalid_number_of_seats_is_rejected(
+    client, session, admin_headers, body, status
+):
+    event = add_event(session, "GROW", API_NOW + timedelta(days=3), seats_available=10)
+
+    response = client.post(f"/api/events/{event.id}/add-seats", json=body, headers=admin_headers)
+
+    assert response.status_code == status
+
+
+def test_adding_seats_as_a_regular_user_is_403(client, session, user_headers):
+    event = add_event(session, "GROW", API_NOW + timedelta(days=3))
+
+    response = client.post(
+        f"/api/events/{event.id}/add-seats", json={"seats": 5}, headers=user_headers
+    )
+
+    assert response.status_code == 403
