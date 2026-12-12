@@ -52,7 +52,12 @@ class SqlEventRepository:
         self._session.execute(delete(EventRow).where(EventRow.id == event_id))
 
     def add_seats(self, event_id: int, seats: int) -> None:
-        return None
+        # Incrementing in SQL means a concurrent booking is never overwritten.
+        self._session.execute(
+            update(EventRow)
+            .where(EventRow.id == event_id)
+            .values(seats_available=EventRow.seats_available + seats)
+        )
 
     def get(self, event_id: int) -> Event | None:
         row = self._session.get(EventRow, event_id)
