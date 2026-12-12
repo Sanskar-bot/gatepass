@@ -95,3 +95,12 @@ def test_booking_exactly_the_remaining_seats_works(service, events, make_event):
     service.book(user_id=1, event_id=event.id, tickets=4)
 
     assert events.get(event.id).seats_available == 0
+
+
+def test_total_keeps_the_price_at_booking_time(service, events, make_event):
+    event = make_event(seats=10, price="500.00")
+    booking = service.book(user_id=1, event_id=event.id, tickets=2)
+
+    events.get(event.id).ticket_price = Decimal("900.00")
+
+    assert booking.total_price == Decimal("1000.00")
