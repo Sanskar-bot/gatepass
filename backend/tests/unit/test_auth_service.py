@@ -1,3 +1,6 @@
+import pytest
+
+from app.domain.errors import DuplicateEmail
 from app.domain.models import Role, User
 
 
@@ -15,3 +18,12 @@ def test_register_trims_and_lower_cases_the_email(auth_service):
     user = auth_service.register(email="  Asha@Example.COM ", password="correct horse")
 
     assert user.email == "asha@example.com"
+
+
+def test_register_rejects_an_email_already_used_in_any_letter_case(auth_service, users):
+    auth_service.register(email="asha@example.com", password="correct horse")
+
+    with pytest.raises(DuplicateEmail):
+        auth_service.register(email="ASHA@example.com", password="another pass")
+
+    assert len(users.all()) == 1
