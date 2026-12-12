@@ -51,3 +51,12 @@ def test_text_filters_match_part_of_the_text_ignoring_case(events, field):
     found = events.search(EventSearch(**{field: "THEATRE"}), now=NOW)
 
     assert codes(found) == ["HIT"]
+
+
+def test_category_filter_matches_exactly(events):
+    add(events, "PLAY", category=EventCategory.THEATRE)
+    add(events, "GIG", category=EventCategory.CONCERT)
+
+    found = events.search(EventSearch(category=EventCategory.THEATRE), now=NOW)
+
+    assert codes(found) == ["PLAY"]
