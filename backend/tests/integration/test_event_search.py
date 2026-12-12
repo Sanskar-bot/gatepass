@@ -81,9 +81,7 @@ def test_price_range_includes_both_ends(events):
     add(events, "ON-MAX", ticket_price=Decimal("1000.00"), starts_at=NOW + timedelta(days=3))
     add(events, "DEARER", ticket_price=Decimal("1000.01"), starts_at=NOW + timedelta(days=4))
 
-    found = events.search(
-        EventSearch(min_price=Decimal("500"), max_price=Decimal("1000")), now=NOW
-    )
+    found = events.search(EventSearch(min_price=Decimal("500"), max_price=Decimal("1000")), now=NOW)
 
     assert codes(found) == ["ON-MIN", "ON-MAX"]
 
