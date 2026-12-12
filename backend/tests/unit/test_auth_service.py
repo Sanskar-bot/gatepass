@@ -35,3 +35,9 @@ def test_register_rejects_a_password_shorter_than_8_characters(auth_service, use
         auth_service.register(email="asha@example.com", password=password)
 
     assert users.all() == []
+
+
+def test_register_accepts_a_password_of_exactly_8_characters(auth_service):
+    user = auth_service.register(email="asha@example.com", password="eight888")
+
+    assert user.id is not None
