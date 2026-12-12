@@ -179,3 +179,16 @@ These UPDATEs bypass the ORM objects already loaded in the session (the
 service loads the event before reserving). `"fetch"` uses `RETURNING` to
 bring the new values into those objects, so a later read in the same request
 doesn't see the stale count.
+
+## Seed data uses fixed dates and skips what exists
+The demo events sit on fixed dates in January and February 2027, so codes like
+`MUM-INDIE-0118` match their dates. The seed looks each code up and adds only
+the missing ones, and creates the admin only if the email is free, so running
+it twice is safe. Admin credentials come from `ADMIN_EMAIL` and
+`ADMIN_PASSWORD`, never from code. One event has 3 seats to demo sold-out,
+and one is free to show a price of 0.
+
+## CORS lists origins, never `*`
+`CORS_ORIGINS` defaults to the Vite dev server. A test checks that another
+origin gets no `Access-Control-Allow-Origin` header, so a wildcard can't creep
+in later.
