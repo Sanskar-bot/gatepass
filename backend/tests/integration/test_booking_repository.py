@@ -56,3 +56,11 @@ def test_add_then_get_returns_the_same_booking(bookings, user, event):
     saved = bookings.add(new_booking(user, event))
 
     assert bookings.get(saved.id) == new_booking(user, event, id=saved.id)
+
+
+def test_try_mark_cancelled_cancels_a_confirmed_booking_once(bookings, user, event):
+    saved = bookings.add(new_booking(user, event))
+
+    assert bookings.try_mark_cancelled(saved.id) is True
+    assert bookings.get(saved.id).status == BookingStatus.CANCELLED
+    assert bookings.try_mark_cancelled(saved.id) is False
