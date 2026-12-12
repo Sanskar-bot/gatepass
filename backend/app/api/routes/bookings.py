@@ -33,3 +33,12 @@ def my_bookings(user: CurrentUser, bookings: Bookings, clock: Now) -> list[MyBoo
         MyBookingOut.from_pair(booking, event, now)
         for booking, event in bookings.list_for_user(user.id)
     ]
+
+
+@router.post("/api/bookings/{booking_id}/cancel")
+def cancel_booking(
+    booking_id: int, user: CurrentUser, bookings: Bookings, session: DbSession
+) -> BookingOut:
+    booking = bookings.cancel(user_id=user.id, booking_id=booking_id)
+    session.commit()
+    return BookingOut.from_booking(booking)
