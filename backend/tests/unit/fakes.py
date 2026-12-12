@@ -20,6 +20,9 @@ class InMemoryEventRepository:
     def get(self, event_id: int) -> Event | None:
         return self._items.get(event_id)
 
+    def all(self) -> list[Event]:
+        return list(self._items.values())
+
     def try_reserve_seats(self, event_id: int, tickets: int) -> bool:
         event = self._items.get(event_id)
         if event is None or event.seats_available < tickets:

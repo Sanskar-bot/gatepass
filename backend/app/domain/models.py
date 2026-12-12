@@ -33,6 +33,18 @@ class Event:
         return self.starts_at <= now
 
 
+@dataclass(frozen=True)
+class EventDetails:
+    """What an admin can set on an event. Seats are left out on purpose."""
+
+    code: str
+    name: str
+    venue: str
+    category: EventCategory
+    starts_at: datetime
+    ticket_price: Decimal
+
+
 @dataclass
 class Booking:
     id: int | None

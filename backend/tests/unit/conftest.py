@@ -6,6 +6,7 @@ import pytest
 
 from app.domain.models import Event, EventCategory
 from app.services.booking_service import BookingService
+from app.services.event_service import EventService
 from tests.unit.fakes import (
     NOW,
     FixedClock,
@@ -36,6 +37,15 @@ def service(
     clock: FixedClock,
 ) -> BookingService:
     return BookingService(events, bookings, clock)
+
+
+@pytest.fixture
+def event_service(
+    events: InMemoryEventRepository,
+    bookings: InMemoryBookingRepository,
+    clock: FixedClock,
+) -> EventService:
+    return EventService(events, bookings, clock)
 
 
 @pytest.fixture
