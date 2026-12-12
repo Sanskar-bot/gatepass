@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
@@ -54,3 +54,18 @@ def test_add_turns_a_duplicate_code_into_a_domain_error(events):
 
     # The failed insert must not poison the rest of the transaction.
     assert events.get_by_code("MUM-INDIE-0118") == first
+
+
+def test_update_saves_the_new_details(events):
+    saved = events.add(new_event())
+    changed = new_event(
+        id=saved.id,
+        code="MUM-INDIE-0119",
+        name="Indie Night, encore",
+        starts_at=STARTS_AT + timedelta(days=1),
+        ticket_price=Decimal("899.50"),
+    )
+
+    events.update(changed)
+
+    assert events.get(saved.id) == changed

@@ -32,6 +32,9 @@ class SqlEventRepository:
             raise
         return _to_event(row)
 
+    def update(self, event: Event) -> Event:
+        return event
+
     def get(self, event_id: int) -> Event | None:
         row = self._session.get(EventRow, event_id)
         return None if row is None else _to_event(row)
