@@ -60,3 +60,7 @@ class InvalidSearchRange(DomainError):
 
 class DuplicateEmail(DomainError):
     code: str = "duplicate_email"
+
+
+class InvalidPassword(DomainError):
+    code: str = "invalid_password"

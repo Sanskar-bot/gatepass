@@ -1,6 +1,6 @@
 import pytest
 
-from app.domain.errors import DuplicateEmail
+from app.domain.errors import DuplicateEmail, InvalidPassword
 from app.domain.models import Role, User
 
 
@@ -27,3 +27,11 @@ def test_register_rejects_an_email_already_used_in_any_letter_case(auth_service,
         auth_service.register(email="ASHA@example.com", password="another pass")
 
     assert len(users.all()) == 1
+
+
+@pytest.mark.parametrize("password", ["", "seven77"])
+def test_register_rejects_a_password_shorter_than_8_characters(auth_service, users, password):
+    with pytest.raises(InvalidPassword):
+        auth_service.register(email="asha@example.com", password=password)
+
+    assert users.all() == []
