@@ -1,8 +1,14 @@
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
 
-from app.domain.errors import EventNotFound, InvalidTicketCount, NotEnoughSeats
+from app.domain.errors import (
+    EventAlreadyStarted,
+    EventNotFound,
+    InvalidTicketCount,
+    NotEnoughSeats,
+)
 from app.domain.models import Booking, BookingStatus
 from tests.unit.conftest import NOW
 
@@ -66,3 +72,18 @@ def test_booking_is_saved_as_confirmed(service, bookings, make_event):
     )
     assert booking == expected
     assert bookings.all() == [expected]
+
+
+@pytest.mark.parametrize(
+    "starts_in",
+    [timedelta(0), -timedelta(hours=2)],
+    ids=["starts-exactly-now", "started-two-hours-ago"],
+)
+def test_rejects_booking_once_event_has_started(service, events, bookings, make_event, starts_in):
+    event = make_event(seats=10, starts_in=starts_in)
+
+    with pytest.raises(EventAlreadyStarted):
+        service.book(user_id=1, event_id=event.id, tickets=1)
+
+    assert events.get(event.id).seats_available == 10
+    assert bookings.all() == []
