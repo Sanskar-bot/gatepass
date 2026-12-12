@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 
-from app.domain.models import Booking
+from app.db.tables import BookingRow
+from app.domain.models import Booking, BookingStatus
 
 
 class SqlBookingRepository:
@@ -8,7 +9,30 @@ class SqlBookingRepository:
         self._session = session
 
     def add(self, booking: Booking) -> Booking:
-        return booking
+        row = BookingRow(
+            user_id=booking.user_id,
+            event_id=booking.event_id,
+            tickets=booking.tickets,
+            total_price=booking.total_price,
+            booked_at=booking.booked_at,
+            status=booking.status.value,
+        )
+        self._session.add(row)
+        self._session.flush()
+        return _to_booking(row)
 
     def get(self, booking_id: int) -> Booking | None:
-        return None
+        row = self._session.get(BookingRow, booking_id)
+        return None if row is None else _to_booking(row)
+
+
+def _to_booking(row: BookingRow) -> Booking:
+    return Booking(
+        id=row.id,
+        user_id=row.user_id,
+        event_id=row.event_id,
+        tickets=row.tickets,
+        total_price=row.total_price,
+        booked_at=row.booked_at,
+        status=BookingStatus(row.status),
+    )
