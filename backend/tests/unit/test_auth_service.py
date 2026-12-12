@@ -43,7 +43,9 @@ def test_register_accepts_a_password_of_exactly_8_characters(auth_service):
     assert user.id is not None
 
 
-@pytest.mark.parametrize("email", ["", "asha", "asha@", "@example.com", "asha@example", "a b@example.com"])
+@pytest.mark.parametrize(
+    "email", ["", "asha", "asha@", "@example.com", "asha@example", "a b@example.com"]
+)
 def test_register_rejects_an_email_without_a_plausible_shape(auth_service, email):
     with pytest.raises(InvalidEmail):
         auth_service.register(email=email, password="correct horse")
