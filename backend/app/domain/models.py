@@ -1,0 +1,40 @@
+from dataclasses import dataclass
+from datetime import datetime
+from decimal import Decimal
+from enum import StrEnum
+
+
+class EventCategory(StrEnum):
+    CONCERT = "concert"
+    CONFERENCE = "conference"
+    SPORTS = "sports"
+    THEATRE = "theatre"
+    OTHER = "other"
+
+
+class BookingStatus(StrEnum):
+    CONFIRMED = "confirmed"
+    CANCELLED = "cancelled"
+
+
+@dataclass
+class Event:
+    id: int | None
+    code: str
+    name: str
+    venue: str
+    category: EventCategory
+    starts_at: datetime
+    ticket_price: Decimal
+    seats_available: int
+
+
+@dataclass
+class Booking:
+    id: int | None
+    user_id: int
+    event_id: int
+    tickets: int
+    total_price: Decimal
+    booked_at: datetime
+    status: BookingStatus

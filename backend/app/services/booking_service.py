@@ -1,0 +1,18 @@
+from app.domain.models import Booking
+from app.domain.ports import BookingRepository, Clock, EventRepository
+
+
+class BookingService:
+    def __init__(
+        self,
+        events: EventRepository,
+        bookings: BookingRepository,
+        clock: Clock,
+    ) -> None:
+        self._events = events
+        self._bookings = bookings
+        self._clock = clock
+
+    def book(self, *, user_id: int, event_id: int, tickets: int) -> Booking:
+        """Book tickets for an event and return the confirmed booking."""
+        return None
