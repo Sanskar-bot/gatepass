@@ -1,0 +1,37 @@
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+
+import pytest
+
+from app.domain.models import Event, EventCategory
+from app.repositories.events import SqlEventRepository
+
+STARTS_AT = datetime(2027, 1, 18, 14, 30, tzinfo=UTC)
+
+
+def new_event(**changes) -> Event:
+    fields = {
+        "id": None,
+        "code": "MUM-INDIE-0118",
+        "name": "Indie Night at the Bandra Basement",
+        "venue": "The Bandra Basement, Mumbai",
+        "category": EventCategory.CONCERT,
+        "starts_at": STARTS_AT,
+        "ticket_price": Decimal("799.00"),
+        "seats_available": 120,
+    }
+    return Event(**(fields | changes))
+
+
+@pytest.fixture
+def events(session) -> SqlEventRepository:
+    return SqlEventRepository(session)
+
+
+def test_add_then_get_returns_the_same_event(events):
+    saved = events.add(new_event())
+
+    loaded = events.get(saved.id)
+
+    assert loaded == new_event(id=saved.id)
+    assert loaded.starts_at.utcoffset() is not None
