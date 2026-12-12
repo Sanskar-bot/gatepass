@@ -1,7 +1,12 @@
 import re
 from dataclasses import dataclass
 
-from app.domain.errors import DuplicateEmail, InvalidEmail, InvalidPassword
+from app.domain.errors import (
+    DuplicateEmail,
+    InvalidCredentials,
+    InvalidEmail,
+    InvalidPassword,
+)
 from app.domain.models import Role, User
 from app.domain.ports import PasswordHasher, TokenIssuer, UserRepository
 
@@ -48,6 +53,10 @@ class AuthService:
     def login(self, *, email: str, password: str) -> LoginResult:
         """Check the credentials and return the user with a signed token."""
         user = self._users.get_by_email(normalise_email(email))
+        # One error for both cases, so the login form can't be used to find
+        # out which emails have accounts.
+        if user is None or not self._hasher.verify(password, user.password_hash):
+            raise InvalidCredentials("Email or password is incorrect.")
         return LoginResult(user=user, token=self._tokens.issue(user))
 
 
