@@ -45,6 +45,19 @@ class EventDetails:
     ticket_price: Decimal
 
 
+@dataclass(frozen=True)
+class EventSearch:
+    """Filters for finding upcoming events. Every field is optional."""
+
+    name: str | None = None
+    venue: str | None = None
+    category: EventCategory | None = None
+    starts_from: datetime | None = None
+    starts_to: datetime | None = None
+    min_price: Decimal | None = None
+    max_price: Decimal | None = None
+
+
 @dataclass
 class Booking:
     id: int | None

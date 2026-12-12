@@ -52,3 +52,7 @@ class InvalidSeatCount(DomainError):
 
 class EventHasBookings(DomainError):
     code: str = "event_has_bookings"
+
+
+class InvalidSearchRange(DomainError):
+    code: str = "invalid_search_range"
