@@ -79,3 +79,11 @@ def test_update_turns_a_duplicate_code_into_a_domain_error(events):
         events.update(new_event(id=other.id, code="MUM-INDIE-0118"))
 
     assert events.get(other.id).code == "PUN-JAZZ-0207"
+
+
+def test_delete_removes_the_event(events):
+    saved = events.add(new_event())
+
+    events.delete(saved.id)
+
+    assert events.get(saved.id) is None
