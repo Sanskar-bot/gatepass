@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Protocol
 
-from app.domain.models import Booking, Event
+from app.domain.models import Booking, Event, User
 
 
 class EventRepository(Protocol):
@@ -28,6 +28,24 @@ class BookingRepository(Protocol):
     def try_mark_cancelled(self, booking_id: int) -> bool: ...
 
     def exists_for_event(self, event_id: int) -> bool: ...
+
+
+class UserRepository(Protocol):
+    def add(self, user: User) -> User: ...
+
+    def get(self, user_id: int) -> User | None: ...
+
+    def get_by_email(self, email: str) -> User | None: ...
+
+
+class PasswordHasher(Protocol):
+    def hash(self, password: str) -> str: ...
+
+    def verify(self, password: str, password_hash: str) -> bool: ...
+
+
+class TokenIssuer(Protocol):
+    def issue(self, user: User) -> str: ...
 
 
 class Clock(Protocol):

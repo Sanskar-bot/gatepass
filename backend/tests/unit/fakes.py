@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
-from app.domain.models import Booking, BookingStatus, Event
+from app.domain.models import Booking, BookingStatus, Event, User
 
 # The fixed "current time" every unit test runs at.
 NOW = datetime(2026, 12, 11, 10, 0, tzinfo=UTC)
@@ -82,3 +82,39 @@ class FixedClock:
 
     def advance(self, delta: timedelta) -> None:
         self._current += delta
+
+
+class InMemoryUserRepository:
+    def __init__(self) -> None:
+        self._items: dict[int, User] = {}
+        self._next_id = 1
+
+    def add(self, user: User) -> User:
+        user.id = self._next_id
+        self._next_id += 1
+        self._items[user.id] = user
+        return user
+
+    def get(self, user_id: int) -> User | None:
+        return self._items.get(user_id)
+
+    def get_by_email(self, email: str) -> User | None:
+        return next((u for u in self._items.values() if u.email == email), None)
+
+    def all(self) -> list[User]:
+        return list(self._items.values())
+
+
+class FakePasswordHasher:
+    """Reversible on purpose: unit tests check that a hash was stored, not bcrypt."""
+
+    def hash(self, password: str) -> str:
+        return f"hashed:{password}"
+
+    def verify(self, password: str, password_hash: str) -> bool:
+        return password_hash == f"hashed:{password}"
+
+
+class FakeTokenIssuer:
+    def issue(self, user: User) -> str:
+        return f"token-for-{user.id}"

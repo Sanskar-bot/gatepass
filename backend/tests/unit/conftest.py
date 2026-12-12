@@ -5,13 +5,17 @@ from decimal import Decimal
 import pytest
 
 from app.domain.models import Event, EventCategory
+from app.services.auth_service import AuthService
 from app.services.booking_service import BookingService
 from app.services.event_service import EventService
 from tests.unit.fakes import (
     NOW,
+    FakePasswordHasher,
+    FakeTokenIssuer,
     FixedClock,
     InMemoryBookingRepository,
     InMemoryEventRepository,
+    InMemoryUserRepository,
 )
 
 
@@ -46,6 +50,16 @@ def event_service(
     clock: FixedClock,
 ) -> EventService:
     return EventService(events, bookings, clock)
+
+
+@pytest.fixture
+def users() -> InMemoryUserRepository:
+    return InMemoryUserRepository()
+
+
+@pytest.fixture
+def auth_service(users: InMemoryUserRepository) -> AuthService:
+    return AuthService(users, FakePasswordHasher(), FakeTokenIssuer())
 
 
 @pytest.fixture
