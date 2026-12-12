@@ -1,4 +1,4 @@
-from sqlalchemy import exists, select
+from sqlalchemy import exists, select, update
 from sqlalchemy.orm import Session
 
 from app.db.tables import BookingRow, EventRow
@@ -44,12 +44,18 @@ class SqlBookingRepository:
         ]
 
     def try_mark_cancelled(self, booking_id: int) -> bool:
-        row = self._session.get(BookingRow, booking_id)
-        if row is None or row.status != BookingStatus.CONFIRMED.value:
-            return False
-        row.status = BookingStatus.CANCELLED.value
-        self._session.flush()
-        return True
+        # Same pattern as seat reservation: only a confirmed booking can move,
+        # and only one of several racing requests can be the one that moves it.
+        result = self._session.execute(
+            update(BookingRow)
+            .where(
+                BookingRow.id == booking_id,
+                BookingRow.status == BookingStatus.CONFIRMED.value,
+            )
+            .values(status=BookingStatus.CANCELLED.value)
+            .execution_options(synchronize_session="fetch")
+        )
+        return result.rowcount == 1
 
 
 def _to_booking(row: BookingRow) -> Booking:
