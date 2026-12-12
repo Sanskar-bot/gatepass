@@ -95,3 +95,9 @@ def test_create_rejects_seats_that_are_not_a_whole_number_from_zero(event_servic
         event_service.create(details(), seats=seats)
 
     assert events.all() == []
+
+
+def test_create_allows_zero_seats(event_service):
+    event = event_service.create(details(), seats=0)
+
+    assert event.seats_available == 0
