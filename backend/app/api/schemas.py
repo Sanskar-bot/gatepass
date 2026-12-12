@@ -16,3 +16,9 @@ class UserOut(BaseModel):
     @classmethod
     def from_user(cls, user: User) -> "UserOut":
         return cls(id=user.id, email=user.email, role=user.role)
+
+
+class LoginOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut
