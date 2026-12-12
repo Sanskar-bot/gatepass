@@ -28,6 +28,10 @@ class Event:
     ticket_price: Decimal
     seats_available: int
 
+    def has_started(self, now: datetime) -> bool:
+        # The start time itself already counts as started.
+        return self.starts_at <= now
+
 
 @dataclass
 class Booking:

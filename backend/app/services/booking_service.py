@@ -29,7 +29,7 @@ class BookingService:
         if event is None:
             raise EventNotFound(f"Event {event_id} does not exist.")
         now = self._clock.now()
-        if event.starts_at <= now:
+        if event.has_started(now):
             raise EventAlreadyStarted("This event has already started.")
         if not self._events.try_reserve_seats(event_id, tickets):
             raise NotEnoughSeats(f"Not enough seats left for {tickets} tickets.")
@@ -52,7 +52,7 @@ class BookingService:
         if booking.user_id != user_id:
             raise NotBookingOwner("Only the person who made a booking can cancel it.")
         event = self._events.get(booking.event_id)
-        if event.starts_at <= self._clock.now():
+        if event.has_started(self._clock.now()):
             raise EventAlreadyStarted("This event has already started.")
         # The repository flips confirmed -> cancelled atomically, so two racing
         # cancels cannot both return the seats.
