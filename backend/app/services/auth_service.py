@@ -1,3 +1,4 @@
+from app.domain.errors import DuplicateEmail
 from app.domain.models import Role, User
 from app.domain.ports import PasswordHasher, TokenIssuer, UserRepository
 
@@ -15,9 +16,12 @@ class AuthService:
 
     def register(self, *, email: str, password: str) -> User:
         """Create a user account with the default role."""
+        email = normalise_email(email)
+        if self._users.get_by_email(email) is not None:
+            raise DuplicateEmail("An account with this email already exists.")
         user = User(
             id=None,
-            email=normalise_email(email),
+            email=email,
             password_hash=self._hasher.hash(password),
             role=Role.USER,
         )
