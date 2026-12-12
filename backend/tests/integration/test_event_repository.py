@@ -69,3 +69,13 @@ def test_update_saves_the_new_details(events):
     events.update(changed)
 
     assert events.get(saved.id) == changed
+
+
+def test_update_turns_a_duplicate_code_into_a_domain_error(events):
+    events.add(new_event(code="MUM-INDIE-0118"))
+    other = events.add(new_event(code="PUN-JAZZ-0207"))
+
+    with pytest.raises(DuplicateEventCode):
+        events.update(new_event(id=other.id, code="MUM-INDIE-0118"))
+
+    assert events.get(other.id).code == "PUN-JAZZ-0207"
