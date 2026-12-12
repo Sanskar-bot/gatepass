@@ -60,3 +60,16 @@ def test_category_filter_matches_exactly(events):
     found = events.search(EventSearch(category=EventCategory.THEATRE), now=NOW)
 
     assert codes(found) == ["PLAY"]
+
+
+def test_date_range_includes_both_ends(events):
+    start, end = NOW + timedelta(days=2), NOW + timedelta(days=5)
+    second = timedelta(seconds=1)
+    add(events, "BEFORE", starts_at=start - second)
+    add(events, "ON-START", starts_at=start)
+    add(events, "ON-END", starts_at=end)
+    add(events, "AFTER", starts_at=end + second)
+
+    found = events.search(EventSearch(starts_from=start, starts_to=end), now=NOW)
+
+    assert codes(found) == ["ON-START", "ON-END"]
