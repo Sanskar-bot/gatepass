@@ -14,6 +14,11 @@ class EventCategory(StrEnum):
     OTHER = "other"
 
 
+class Role(StrEnum):
+    USER = "user"
+    ADMIN = "admin"
+
+
 class BookingStatus(StrEnum):
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
@@ -79,3 +84,11 @@ class Booking:
     total_price: Decimal
     booked_at: datetime
     status: BookingStatus
+
+
+@dataclass
+class User:
+    id: int | None
+    email: str
+    password_hash: str
+    role: Role
