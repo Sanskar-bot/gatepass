@@ -12,7 +12,7 @@ from app.api.dependencies import (
     get_session,
     require_admin,
 )
-from app.api.schemas import EventOut, NewEventIn
+from app.api.schemas import EventIn, EventOut, NewEventIn
 from app.domain.models import EventCategory, EventSearch, User
 from app.domain.ports import Clock
 from app.services.event_service import EventService
@@ -64,5 +64,14 @@ def create_event(
     body: NewEventIn, admin: AdminUser, events: Events, session: DbSession, clock: Now
 ) -> EventOut:
     event = events.create(body.to_details(), seats=body.seats)
+    session.commit()
+    return EventOut.from_event(event, clock.now())
+
+
+@router.put("/{event_id}")
+def update_event(
+    event_id: int, body: EventIn, admin: AdminUser, events: Events, session: DbSession, clock: Now
+) -> EventOut:
+    event = events.update(event_id, body.to_details())
     session.commit()
     return EventOut.from_event(event, clock.now())
