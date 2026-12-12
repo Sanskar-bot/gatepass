@@ -210,3 +210,11 @@ def test_deleting_an_event_with_bookings_is_409(client, session, admin_headers):
 
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "event_has_bookings"
+
+
+def test_an_event_with_no_seats_left_is_marked_sold_out(client, session, user_headers):
+    add_event(session, "FULL", API_NOW + timedelta(days=2), seats_available=0)
+
+    [event] = client.get("/api/events", headers=user_headers).json()
+
+    assert event["is_sold_out"] is True
