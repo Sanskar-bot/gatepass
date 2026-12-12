@@ -3,6 +3,7 @@ from app.domain.errors import (
     EventAlreadyStarted,
     EventNotFound,
     InvalidTicketCount,
+    NotBookingOwner,
     NotEnoughSeats,
 )
 from app.domain.models import Booking, BookingStatus
@@ -47,6 +48,8 @@ class BookingService:
         booking = self._bookings.get(booking_id)
         if booking is None:
             raise BookingNotFound(f"Booking {booking_id} does not exist.")
+        if booking.user_id != user_id:
+            raise NotBookingOwner("Only the person who made a booking can cancel it.")
         return booking
 
 
