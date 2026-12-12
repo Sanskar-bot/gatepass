@@ -1,6 +1,8 @@
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
+from pydantic import AwareDatetime
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import (
@@ -11,7 +13,7 @@ from app.api.dependencies import (
     require_admin,
 )
 from app.api.schemas import EventOut, NewEventIn
-from app.domain.models import EventSearch, User
+from app.domain.models import EventCategory, EventSearch, User
 from app.domain.ports import Clock
 from app.services.event_service import EventService
 
@@ -28,6 +30,33 @@ Now = Annotated[Clock, Depends(get_clock)]
 def list_events(user: CurrentUser, events: Events, clock: Now) -> list[EventOut]:
     now = clock.now()
     return [EventOut.from_event(event, now) for event in events.search(EventSearch())]
+
+
+# Declared before any /{event_id} route so "search" is never read as an id.
+@router.get("/search")
+def search_events(
+    user: CurrentUser,
+    events: Events,
+    clock: Now,
+    name: str | None = None,
+    venue: str | None = None,
+    category: EventCategory | None = None,
+    starts_from: AwareDatetime | None = None,
+    starts_to: AwareDatetime | None = None,
+    min_price: Decimal | None = None,
+    max_price: Decimal | None = None,
+) -> list[EventOut]:
+    criteria = EventSearch(
+        name=name,
+        venue=venue,
+        category=category,
+        starts_from=starts_from,
+        starts_to=starts_to,
+        min_price=min_price,
+        max_price=max_price,
+    )
+    now = clock.now()
+    return [EventOut.from_event(event, now) for event in events.search(criteria)]
 
 
 @router.post("", status_code=201)
