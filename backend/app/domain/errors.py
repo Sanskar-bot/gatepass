@@ -36,3 +36,7 @@ class BookingAlreadyCancelled(DomainError):
 
 class DuplicateEventCode(DomainError):
     code: str = "duplicate_event_code"
+
+
+class EventInPast(DomainError):
+    code: str = "event_in_past"
