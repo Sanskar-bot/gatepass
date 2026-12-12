@@ -1,3 +1,4 @@
+from app.domain.errors import InvalidTicketCount
 from app.domain.models import Booking
 from app.domain.ports import BookingRepository, Clock, EventRepository
 
@@ -15,4 +16,6 @@ class BookingService:
 
     def book(self, *, user_id: int, event_id: int, tickets: int) -> Booking:
         """Book tickets for an event and return the confirmed booking."""
+        if tickets < 1:
+            raise InvalidTicketCount("Tickets must be at least 1.")
         return None
