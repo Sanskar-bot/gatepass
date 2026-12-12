@@ -26,7 +26,12 @@ class SqlBookingRepository:
         return None if row is None else _to_booking(row)
 
     def try_mark_cancelled(self, booking_id: int) -> bool:
-        return False
+        row = self._session.get(BookingRow, booking_id)
+        if row is None or row.status != BookingStatus.CONFIRMED.value:
+            return False
+        row.status = BookingStatus.CANCELLED.value
+        self._session.flush()
+        return True
 
 
 def _to_booking(row: BookingRow) -> Booking:
