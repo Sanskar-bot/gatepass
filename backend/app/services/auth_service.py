@@ -47,7 +47,8 @@ class AuthService:
 
     def login(self, *, email: str, password: str) -> LoginResult:
         """Check the credentials and return the user with a signed token."""
-        return None
+        user = self._users.get_by_email(normalise_email(email))
+        return LoginResult(user=user, token=self._tokens.issue(user))
 
 
 def normalise_email(email: str) -> str:
