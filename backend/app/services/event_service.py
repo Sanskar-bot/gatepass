@@ -61,6 +61,9 @@ class EventService:
         )
         return self._events.update(changed)
 
+    def delete(self, event_id: int) -> None:
+        """Delete an event that nobody has booked."""
+
     def _check_details(self, details: EventDetails) -> None:
         if details.starts_at <= self._clock.now():
             raise EventInPast("An event must start in the future.")

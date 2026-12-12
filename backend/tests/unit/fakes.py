@@ -21,6 +21,9 @@ class InMemoryEventRepository:
         self._items[event.id] = event
         return event
 
+    def delete(self, event_id: int) -> None:
+        del self._items[event_id]
+
     def get(self, event_id: int) -> Event | None:
         return self._items.get(event_id)
 

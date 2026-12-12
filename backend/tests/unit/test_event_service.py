@@ -168,3 +168,11 @@ def test_update_applies_the_same_rules_as_create(event_service, events, changes,
         event_service.update(created.id, details(**changes))
 
     assert events.get(created.id) == created
+
+
+def test_delete_removes_an_event(event_service, events):
+    created = event_service.create(details(), seats=200)
+
+    event_service.delete(created.id)
+
+    assert events.get(created.id) is None
