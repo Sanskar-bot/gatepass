@@ -1,4 +1,9 @@
-from app.domain.errors import EventNotFound, InvalidTicketCount, NotEnoughSeats
+from app.domain.errors import (
+    EventAlreadyStarted,
+    EventNotFound,
+    InvalidTicketCount,
+    NotEnoughSeats,
+)
 from app.domain.models import Booking, BookingStatus
 from app.domain.ports import BookingRepository, Clock, EventRepository
 
@@ -24,6 +29,8 @@ class BookingService:
         event = self._events.get(event_id)
         if event is None:
             raise EventNotFound(f"Event {event_id} does not exist.")
+        if event.starts_at <= self._clock.now():
+            raise EventAlreadyStarted("This event has already started.")
         if not self._events.try_reserve_seats(event_id, tickets):
             raise NotEnoughSeats(f"Not enough seats left for {tickets} tickets.")
         booking = Booking(
