@@ -48,3 +48,7 @@ class InvalidTicketPrice(DomainError):
 
 class InvalidSeatCount(DomainError):
     code: str = "invalid_seat_count"
+
+
+class EventHasBookings(DomainError):
+    code: str = "event_has_bookings"

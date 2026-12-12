@@ -65,6 +65,9 @@ class InMemoryBookingRepository:
         booking.status = BookingStatus.CANCELLED
         return True
 
+    def exists_for_event(self, event_id: int) -> bool:
+        return any(b.event_id == event_id for b in self._items.values())
+
     def all(self) -> list[Booking]:
         return list(self._items.values())
 

@@ -6,6 +6,7 @@ import pytest
 
 from app.domain.errors import (
     DuplicateEventCode,
+    EventHasBookings,
     EventInPast,
     EventNotFound,
     InvalidSeatCount,
@@ -181,3 +182,18 @@ def test_delete_removes_an_event(event_service, events):
 def test_delete_rejects_an_unknown_event(event_service):
     with pytest.raises(EventNotFound):
         event_service.delete(999)
+
+
+@pytest.mark.parametrize("then_cancel", [False, True], ids=["confirmed", "cancelled"])
+def test_delete_rejects_an_event_that_has_bookings(
+    event_service, service, events, then_cancel
+):
+    created = event_service.create(details(), seats=200)
+    booking = service.book(user_id=1, event_id=created.id, tickets=2)
+    if then_cancel:
+        service.cancel(user_id=1, booking_id=booking.id)
+
+    with pytest.raises(EventHasBookings):
+        event_service.delete(created.id)
+
+    assert events.get(created.id) is not None
