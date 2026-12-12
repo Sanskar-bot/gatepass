@@ -1,4 +1,4 @@
-from app.domain.models import User
+from app.domain.models import Role, User
 from app.domain.ports import PasswordHasher, TokenIssuer, UserRepository
 
 
@@ -15,4 +15,10 @@ class AuthService:
 
     def register(self, *, email: str, password: str) -> User:
         """Create a user account with the default role."""
-        return None
+        user = User(
+            id=None,
+            email=email,
+            password_hash=self._hasher.hash(password),
+            role=Role.USER,
+        )
+        return self._users.add(user)
