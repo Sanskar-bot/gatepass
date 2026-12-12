@@ -16,11 +16,12 @@ class EventService:
 
     def create(self, details: EventDetails, *, seats: int) -> Event:
         """Create an event with the given details and number of seats."""
-        if self._events.get_by_code(details.code) is not None:
-            raise DuplicateEventCode(f"Event code {details.code} is already in use.")
+        code = normalise_code(details.code)
+        if self._events.get_by_code(code) is not None:
+            raise DuplicateEventCode(f"Event code {code} is already in use.")
         event = Event(
             id=None,
-            code=details.code,
+            code=code,
             name=details.name,
             venue=details.venue,
             category=details.category,
@@ -29,3 +30,7 @@ class EventService:
             seats_available=seats,
         )
         return self._events.add(event)
+
+
+def normalise_code(code: str) -> str:
+    return code.strip().upper()
