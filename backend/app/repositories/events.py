@@ -54,6 +54,10 @@ class SqlEventRepository:
 
     def search(self, criteria: EventSearch, now: datetime) -> list[Event]:
         statement = select(EventRow).where(EventRow.starts_at > now)
+        if criteria.name:
+            statement = statement.where(EventRow.name.icontains(criteria.name, autoescape=True))
+        if criteria.venue:
+            statement = statement.where(EventRow.venue.icontains(criteria.venue, autoescape=True))
         statement = statement.order_by(EventRow.starts_at, EventRow.id)
         return [_to_event(row) for row in self._session.scalars(statement)]
 
