@@ -1,8 +1,11 @@
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db.tables import UserRow
+from app.domain.errors import DuplicateEmail
 from app.domain.models import Role, User
+from app.repositories.integrity import violates
 
 
 class SqlUserRepository:
@@ -11,8 +14,13 @@ class SqlUserRepository:
 
     def add(self, user: User) -> User:
         row = UserRow(email=user.email, password_hash=user.password_hash, role=user.role.value)
-        self._session.add(row)
-        self._session.flush()
+        try:
+            with self._session.begin_nested():
+                self._session.add(row)
+        except IntegrityError as error:
+            if violates(error, "uq_users_email"):
+                raise DuplicateEmail("An account with this email already exists.") from error
+            raise
         return _to_user(row)
 
     def get(self, user_id: int) -> User | None:
