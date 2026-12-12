@@ -24,3 +24,7 @@ class EventAlreadyStarted(DomainError):
 
 class BookingNotFound(DomainError):
     code: str = "booking_not_found"
+
+
+class NotBookingOwner(DomainError):
+    code: str = "not_booking_owner"
