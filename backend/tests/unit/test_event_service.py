@@ -133,3 +133,13 @@ def test_update_changes_details_but_keeps_seats(event_service, events):
     )
     assert updated == expected
     assert events.get(created.id) == expected
+
+
+def test_update_rejects_a_code_used_by_another_event(event_service, events):
+    event_service.create(details(code="BLR-DEVCONF-0214"), seats=200)
+    other = event_service.create(details(code="MUM-INDIE-0118"), seats=80)
+
+    with pytest.raises(DuplicateEventCode):
+        event_service.update(other.id, details(code="blr-devconf-0214"))
+
+    assert events.get(other.id).code == "MUM-INDIE-0118"
