@@ -56,3 +56,7 @@ class EventHasBookings(DomainError):
 
 class InvalidSearchRange(DomainError):
     code: str = "invalid_search_range"
+
+
+class DuplicateEmail(DomainError):
+    code: str = "duplicate_email"
