@@ -7,8 +7,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.config import Settings
-from app.domain.errors import InvalidToken, NotAuthenticated
-from app.domain.models import User
+from app.domain.errors import AdminOnly, InvalidToken, NotAuthenticated
+from app.domain.models import Role, User
 from app.domain.ports import Clock
 from app.repositories.users import SqlUserRepository
 from app.security.passwords import BcryptPasswordHasher
@@ -66,4 +66,10 @@ def get_current_user(
     user = SqlUserRepository(session).get(claims.user_id)
     if user is None:
         raise InvalidToken("Your session is not valid. Log in again.")
+    return user
+
+
+def require_admin(user: Annotated[User, Depends(get_current_user)]) -> User:
+    if user.role != Role.ADMIN:
+        raise AdminOnly("Only admins can do this.")
     return user

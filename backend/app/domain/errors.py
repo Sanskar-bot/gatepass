@@ -80,3 +80,7 @@ class InvalidToken(DomainError):
 
 class NotAuthenticated(DomainError):
     code: str = "not_authenticated"
+
+
+class AdminOnly(DomainError):
+    code: str = "admin_only"

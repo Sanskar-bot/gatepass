@@ -23,6 +23,7 @@ STATUS_BY_ERROR: dict[type[errors.DomainError], int] = {
     errors.NotAuthenticated: 401,
     # 403: we know who you are, and the answer is no.
     errors.NotBookingOwner: 403,
+    errors.AdminOnly: 403,
     # 404
     errors.EventNotFound: 404,
     errors.BookingNotFound: 404,
