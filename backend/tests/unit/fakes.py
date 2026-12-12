@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from app.domain.models import Booking, Event
+from app.domain.models import Booking, BookingStatus, Event
 
 # The fixed "current time" every unit test runs at.
 NOW = datetime(2026, 12, 11, 10, 0, tzinfo=UTC)
@@ -27,6 +27,9 @@ class InMemoryEventRepository:
         event.seats_available -= tickets
         return True
 
+    def release_seats(self, event_id: int, tickets: int) -> None:
+        self._items[event_id].seats_available += tickets
+
 
 class InMemoryBookingRepository:
     def __init__(self) -> None:
@@ -41,6 +44,13 @@ class InMemoryBookingRepository:
 
     def get(self, booking_id: int) -> Booking | None:
         return self._items.get(booking_id)
+
+    def try_mark_cancelled(self, booking_id: int) -> bool:
+        booking = self._items.get(booking_id)
+        if booking is None or booking.status != BookingStatus.CONFIRMED:
+            return False
+        booking.status = BookingStatus.CANCELLED
+        return True
 
     def all(self) -> list[Booking]:
         return list(self._items.values())
