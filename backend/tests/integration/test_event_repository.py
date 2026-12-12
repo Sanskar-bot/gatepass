@@ -3,6 +3,7 @@ from decimal import Decimal
 
 import pytest
 
+from app.domain.errors import DuplicateEventCode
 from app.domain.models import Event, EventCategory
 from app.repositories.events import SqlEventRepository
 
@@ -43,3 +44,13 @@ def test_get_by_code_finds_the_event(events):
 
     assert events.get_by_code("MUM-INDIE-0118") == saved
     assert events.get_by_code("NOPE-0000") is None
+
+
+def test_add_turns_a_duplicate_code_into_a_domain_error(events):
+    first = events.add(new_event(code="MUM-INDIE-0118"))
+
+    with pytest.raises(DuplicateEventCode):
+        events.add(new_event(code="MUM-INDIE-0118", name="Copy"))
+
+    # The failed insert must not poison the rest of the transaction.
+    assert events.get_by_code("MUM-INDIE-0118") == first
