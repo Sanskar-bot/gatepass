@@ -25,7 +25,8 @@ class BookingService:
         event = self._events.get(event_id)
         if event is None:
             raise EventNotFound(f"Event {event_id} does not exist.")
-        if event.starts_at <= self._clock.now():
+        now = self._clock.now()
+        if event.starts_at <= now:
             raise EventAlreadyStarted("This event has already started.")
         if not self._events.try_reserve_seats(event_id, tickets):
             raise NotEnoughSeats(f"Not enough seats left for {tickets} tickets.")
@@ -35,7 +36,7 @@ class BookingService:
             event_id=event_id,
             tickets=tickets,
             total_price=event.ticket_price * tickets,
-            booked_at=self._clock.now(),
+            booked_at=now,
             status=BookingStatus.CONFIRMED,
         )
         return self._bookings.add(booking)
