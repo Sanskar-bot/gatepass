@@ -1,0 +1,10 @@
+def register(client, email="asha@example.com", password="correct horse"):
+    return client.post("/api/auth/register", json={"email": email, "password": password})
+
+
+def test_register_creates_a_user_without_exposing_the_hash(client):
+    response = register(client, email=" Asha@Example.com ")
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body == {"id": body["id"], "email": "asha@example.com", "role": "user"}
