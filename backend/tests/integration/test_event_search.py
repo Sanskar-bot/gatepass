@@ -41,3 +41,13 @@ def test_without_filters_returns_upcoming_events_soonest_first(events):
     found = events.search(EventSearch(), now=NOW)
 
     assert codes(found) == ["SOON", "LATER"]
+
+
+@pytest.mark.parametrize("field", ["name", "venue"])
+def test_text_filters_match_part_of_the_text_ignoring_case(events, field):
+    add(events, "HIT", **{field: "Prithvi Theatre, Juhu"})
+    add(events, "MISS", **{field: "Phoenix Arena"})
+
+    found = events.search(EventSearch(**{field: "THEATRE"}), now=NOW)
+
+    assert codes(found) == ["HIT"]
