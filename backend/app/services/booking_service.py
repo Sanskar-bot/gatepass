@@ -50,7 +50,9 @@ class BookingService:
             raise BookingNotFound(f"Booking {booking_id} does not exist.")
         if booking.user_id != user_id:
             raise NotBookingOwner("Only the person who made a booking can cancel it.")
-        return booking
+        self._bookings.try_mark_cancelled(booking_id)
+        self._events.release_seats(booking.event_id, booking.tickets)
+        return self._bookings.get(booking_id)
 
 
 def _check_ticket_count(tickets: object) -> None:
