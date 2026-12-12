@@ -107,3 +107,29 @@ def test_create_allows_zero_seats(event_service):
 def test_update_rejects_an_unknown_event(event_service):
     with pytest.raises(EventNotFound):
         event_service.update(999, details())
+
+
+def test_update_changes_details_but_keeps_seats(event_service, events):
+    created = event_service.create(details(), seats=200)
+    new_details = details(
+        code="BLR-DEVCONF-0215",
+        name="Bengaluru Dev Conference, day two",
+        venue="Bangalore International Exhibition Centre",
+        starts_at=NOW + timedelta(days=31),
+        ticket_price=Decimal("1800.00"),
+    )
+
+    updated = event_service.update(created.id, new_details)
+
+    expected = Event(
+        id=created.id,
+        code="BLR-DEVCONF-0215",
+        name="Bengaluru Dev Conference, day two",
+        venue="Bangalore International Exhibition Centre",
+        category=EventCategory.CONFERENCE,
+        starts_at=NOW + timedelta(days=31),
+        ticket_price=Decimal("1800.00"),
+        seats_available=200,
+    )
+    assert updated == expected
+    assert events.get(created.id) == expected

@@ -17,6 +17,10 @@ class InMemoryEventRepository:
         self._items[event.id] = event
         return event
 
+    def update(self, event: Event) -> Event:
+        self._items[event.id] = event
+        return event
+
     def get(self, event_id: int) -> Event | None:
         return self._items.get(event_id)
 
