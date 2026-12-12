@@ -47,5 +47,11 @@ async def _http_error(request: Request, error: StarletteHTTPException) -> JSONRe
     return JSONResponse(error_body(code, message), status_code=error.status_code)
 
 
+async def _domain_error(request: Request, error: errors.DomainError) -> JSONResponse:
+    status = STATUS_BY_ERROR[type(error)]
+    return JSONResponse(error_body(error.code, error.message), status_code=status)
+
+
 def install_error_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(errors.DomainError, _domain_error)
     app.add_exception_handler(StarletteHTTPException, _http_error)
