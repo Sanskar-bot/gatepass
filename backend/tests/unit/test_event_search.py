@@ -19,3 +19,11 @@ from tests.unit.fakes import NOW
 def test_rejects_a_range_given_back_to_front(bounds):
     with pytest.raises(InvalidSearchRange):
         EventSearch(**bounds)
+
+
+def test_accepts_a_range_whose_ends_are_equal():
+    search = EventSearch(
+        starts_from=NOW, starts_to=NOW, min_price=Decimal("500"), max_price=Decimal("500")
+    )
+
+    assert search.min_price == search.max_price
