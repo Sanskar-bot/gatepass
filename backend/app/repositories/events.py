@@ -1,3 +1,4 @@
+from contextlib import AbstractContextManager
 from datetime import datetime
 
 from sqlalchemy import delete, select, update
@@ -106,6 +107,6 @@ def _to_event(row: EventRow) -> Event:
     )
 
 
-def _duplicate_code_as_domain_error(session: Session, code: str):
+def _duplicate_code_as_domain_error(session: Session, code: str) -> AbstractContextManager[None]:
     duplicate = DuplicateEventCode(f"Event code {code} is already in use.")
     return unique_violation_as(session, "uq_events_code", duplicate)
