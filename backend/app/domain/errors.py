@@ -20,3 +20,7 @@ class NotEnoughSeats(DomainError):
 
 class EventAlreadyStarted(DomainError):
     code: str = "event_already_started"
+
+
+class BookingNotFound(DomainError):
+    code: str = "booking_not_found"

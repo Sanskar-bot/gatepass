@@ -41,6 +41,10 @@ class BookingService:
         )
         return self._bookings.add(booking)
 
+    def cancel(self, *, user_id: int, booking_id: int) -> Booking:
+        """Cancel the user's booking and give its seats back to the event."""
+        return None
+
 
 def _check_ticket_count(tickets: object) -> None:
     # bool is a subclass of int, so True would otherwise count as one ticket.

@@ -39,6 +39,9 @@ class InMemoryBookingRepository:
         self._items[booking.id] = booking
         return booking
 
+    def get(self, booking_id: int) -> Booking | None:
+        return self._items.get(booking_id)
+
     def all(self) -> list[Booking]:
         return list(self._items.values())
 
