@@ -3,6 +3,8 @@ from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 
+from app.domain.errors import InvalidSearchRange
+
 
 class EventCategory(StrEnum):
     CONCERT = "concert"
@@ -56,6 +58,16 @@ class EventSearch:
     starts_to: datetime | None = None
     min_price: Decimal | None = None
     max_price: Decimal | None = None
+
+    def __post_init__(self) -> None:
+        if _back_to_front(self.starts_from, self.starts_to):
+            raise InvalidSearchRange("The start of the date range is after its end.")
+        if _back_to_front(self.min_price, self.max_price):
+            raise InvalidSearchRange("The minimum price is above the maximum price.")
+
+
+def _back_to_front(low: object, high: object) -> bool:
+    return low is not None and high is not None and low > high
 
 
 @dataclass
