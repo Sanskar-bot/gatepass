@@ -1,15 +1,12 @@
-from collections.abc import Iterator
-from contextlib import contextmanager
 from datetime import datetime
 
 from sqlalchemy import delete, select, update
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db.tables import EventRow
 from app.domain.errors import DuplicateEventCode
 from app.domain.models import Event, EventCategory, EventSearch
-from app.repositories.integrity import violates
+from app.repositories.integrity import unique_violation_as
 
 
 class SqlEventRepository:
@@ -26,7 +23,7 @@ class SqlEventRepository:
             ticket_price=event.ticket_price,
             seats_available=event.seats_available,
         )
-        with self._duplicate_code_as_domain_error(event.code):
+        with _duplicate_code_as_domain_error(self._session, event.code):
             self._session.add(row)
         return _to_event(row)
 
@@ -45,7 +42,7 @@ class SqlEventRepository:
                 ticket_price=event.ticket_price,
             )
         )
-        with self._duplicate_code_as_domain_error(event.code):
+        with _duplicate_code_as_domain_error(self._session, event.code):
             self._session.execute(statement)
         return self.get(event.id)
 
@@ -95,17 +92,6 @@ class SqlEventRepository:
         row = self._session.scalars(select(EventRow).where(EventRow.code == code)).one_or_none()
         return None if row is None else _to_event(row)
 
-    @contextmanager
-    def _duplicate_code_as_domain_error(self, code: str) -> Iterator[None]:
-        try:
-            # A savepoint keeps the outer transaction usable if the write fails.
-            with self._session.begin_nested():
-                yield
-        except IntegrityError as error:
-            if violates(error, "uq_events_code"):
-                raise DuplicateEventCode(f"Event code {code} is already in use.") from error
-            raise
-
 
 def _to_event(row: EventRow) -> Event:
     return Event(
@@ -118,3 +104,8 @@ def _to_event(row: EventRow) -> Event:
         ticket_price=row.ticket_price,
         seats_available=row.seats_available,
     )
+
+
+def _duplicate_code_as_domain_error(session: Session, code: str):
+    duplicate = DuplicateEventCode(f"Event code {code} is already in use.")
+    return unique_violation_as(session, "uq_events_code", duplicate)
