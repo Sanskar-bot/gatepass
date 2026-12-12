@@ -2,6 +2,9 @@ from dataclasses import replace
 from datetime import timedelta
 from decimal import Decimal
 
+import pytest
+
+from app.domain.errors import DuplicateEventCode
 from app.domain.models import Event, EventCategory, EventDetails
 from tests.unit.fakes import NOW
 
@@ -34,3 +37,12 @@ def test_create_saves_the_event(event_service, events):
     )
     assert event == expected
     assert events.all() == [expected]
+
+
+def test_create_rejects_a_code_that_is_already_used(event_service, events):
+    event_service.create(details(), seats=200)
+
+    with pytest.raises(DuplicateEventCode):
+        event_service.create(details(name="Another Conference"), seats=50)
+
+    assert len(events.all()) == 1

@@ -20,6 +20,9 @@ class InMemoryEventRepository:
     def get(self, event_id: int) -> Event | None:
         return self._items.get(event_id)
 
+    def get_by_code(self, code: str) -> Event | None:
+        return next((e for e in self._items.values() if e.code == code), None)
+
     def all(self) -> list[Event]:
         return list(self._items.values())
 

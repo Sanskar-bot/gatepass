@@ -32,3 +32,7 @@ class NotBookingOwner(DomainError):
 
 class BookingAlreadyCancelled(DomainError):
     code: str = "booking_already_cancelled"
+
+
+class DuplicateEventCode(DomainError):
+    code: str = "duplicate_event_code"
