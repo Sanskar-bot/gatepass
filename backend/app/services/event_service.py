@@ -73,6 +73,8 @@ class EventService:
 
     def add_seats(self, event_id: int, seats: int) -> Event:
         """Add seats to an event and return it with the new total."""
+        if self._events.get(event_id) is None:
+            raise EventNotFound(f"Event {event_id} does not exist.")
         self._events.add_seats(event_id, seats)
         return self._events.get(event_id)
 
