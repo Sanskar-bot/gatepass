@@ -10,10 +10,13 @@ from app.config import Settings
 from app.domain.errors import AdminOnly, InvalidToken, NotAuthenticated
 from app.domain.models import Role, User
 from app.domain.ports import Clock
+from app.repositories.bookings import SqlBookingRepository
+from app.repositories.events import SqlEventRepository
 from app.repositories.users import SqlUserRepository
 from app.security.passwords import BcryptPasswordHasher
 from app.security.tokens import JwtTokens
 from app.services.auth_service import AuthService
+from app.services.event_service import EventService
 
 
 def get_settings(request: Request) -> Settings:
@@ -73,3 +76,10 @@ def require_admin(user: Annotated[User, Depends(get_current_user)]) -> User:
     if user.role != Role.ADMIN:
         raise AdminOnly("Only admins can do this.")
     return user
+
+
+def get_event_service(
+    session: Annotated[Session, Depends(get_session)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> EventService:
+    return EventService(SqlEventRepository(session), SqlBookingRepository(session), clock)
