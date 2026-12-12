@@ -64,3 +64,11 @@ def test_try_mark_cancelled_cancels_a_confirmed_booking_once(bookings, user, eve
     assert bookings.try_mark_cancelled(saved.id) is True
     assert bookings.get(saved.id).status == BookingStatus.CANCELLED
     assert bookings.try_mark_cancelled(saved.id) is False
+
+
+def test_exists_for_event_sees_any_booking(bookings, user, event):
+    assert bookings.exists_for_event(event.id) is False
+
+    bookings.add(new_booking(user, event, status=BookingStatus.CANCELLED))
+
+    assert bookings.exists_for_event(event.id) is True
