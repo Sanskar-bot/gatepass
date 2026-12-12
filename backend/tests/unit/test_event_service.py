@@ -46,3 +46,16 @@ def test_create_rejects_a_code_that_is_already_used(event_service, events):
         event_service.create(details(name="Another Conference"), seats=50)
 
     assert len(events.all()) == 1
+
+
+def test_create_stores_the_code_trimmed_and_upper_cased(event_service):
+    event = event_service.create(details(code="  mum-indie-0118 "), seats=80)
+
+    assert event.code == "MUM-INDIE-0118"
+
+
+def test_create_compares_codes_ignoring_case_and_spaces(event_service):
+    event_service.create(details(code="BLR-DEVCONF-0214"), seats=200)
+
+    with pytest.raises(DuplicateEventCode):
+        event_service.create(details(code=" blr-devconf-0214"), seats=50)
