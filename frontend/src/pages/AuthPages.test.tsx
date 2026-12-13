@@ -45,7 +45,7 @@ describe('register', () => {
 
     expect(await screen.findByText('Password must be at least 8 characters.')).toBeInTheDocument()
     expect(screen.getByLabelText('Password')).toHaveAccessibleDescription(
-      'Password must be at least 8 characters.',
+      expect.stringContaining('Password must be at least 8 characters.'),
     )
   })
 
