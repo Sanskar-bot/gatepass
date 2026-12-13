@@ -21,11 +21,15 @@ type ErrorBody = {
   error?: { code?: string; message?: string; fields?: Record<string, string> }
 }
 
-export function createApiClient({ baseUrl }: ClientOptions) {
+export function createApiClient({ baseUrl, getToken }: ClientOptions) {
   async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const headers = new Headers()
+    if (body !== undefined) headers.set('Content-Type', 'application/json')
+    const token = getToken()
+    if (token) headers.set('Authorization', `Bearer ${token}`)
     const response = await fetch(`${baseUrl}${path}`, {
       method,
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     })
     if (!response.ok) {
