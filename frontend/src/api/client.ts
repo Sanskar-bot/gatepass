@@ -21,7 +21,7 @@ type ErrorBody = {
   error?: { code?: string; message?: string; fields?: Record<string, string> }
 }
 
-export function createApiClient({ baseUrl, getToken }: ClientOptions) {
+export function createApiClient({ baseUrl, getToken, onUnauthorized }: ClientOptions) {
   async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const headers = new Headers()
     if (body !== undefined) headers.set('Content-Type', 'application/json')
@@ -32,6 +32,7 @@ export function createApiClient({ baseUrl, getToken }: ClientOptions) {
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     })
+    if (response.status === 401) onUnauthorized()
     if (!response.ok) {
       const { error } = (await response.json()) as ErrorBody
       throw new ApiError(response.status, error?.code ?? 'unknown', error?.message ?? '', error?.fields)
