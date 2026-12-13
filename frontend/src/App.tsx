@@ -6,6 +6,7 @@ import { RequireAdmin, RequireAuth } from './auth/guards'
 import { Header } from './components/Header'
 import { LoginPage, RegisterPage } from './pages/AuthPages'
 import { EventsPage } from './pages/EventsPage'
+import { MyBookingsPage } from './pages/MyBookingsPage'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -26,7 +27,7 @@ export default function App() {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/" element={<RequireAuth><EventsPage /></RequireAuth>} />
-              <Route path="/bookings" element={<RequireAuth><Placeholder title="Your tickets" /></RequireAuth>} />
+              <Route path="/bookings" element={<RequireAuth><MyBookingsPage /></RequireAuth>} />
               <Route path="/admin" element={<RequireAdmin><Placeholder title="Admin desk" /></RequireAdmin>} />
               <Route path="*" element={<Placeholder title="No such door" />} />
             </Routes>
