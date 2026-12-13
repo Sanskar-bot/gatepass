@@ -78,4 +78,24 @@ describe('api client', () => {
     await expect(failure).rejects.toMatchObject({ code: 'invalid_credentials' })
     expect(onUnauthorized).not.toHaveBeenCalled()
   })
+
+  it('resolves to undefined for a 204 with no body', async () => {
+    respondWith(204)
+
+    await expect(client().request('DELETE', '/api/events/3')).resolves.toBeUndefined()
+  })
+
+  it('reports an unreachable server or a non-JSON reply as an ApiError', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    await expect(client().request('GET', '/api/events')).rejects.toMatchObject({
+      status: 0,
+      code: 'unreachable',
+    })
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<h1>Bad Gateway</h1>', { status: 502 })))
+    await expect(client().request('GET', '/api/events')).rejects.toMatchObject({
+      status: 502,
+      code: 'unexpected_response',
+    })
+  })
 })
