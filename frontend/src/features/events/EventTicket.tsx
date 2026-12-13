@@ -52,7 +52,8 @@ export function EventTicket({ event }: { event: GatepassEvent }) {
             <span className="font-semibold">{String(event.seats_available).padStart(3, '0')}</span>
           </p>
 
-          <form onSubmit={handleBook} className="flex flex-wrap items-end gap-3 pt-3">
+          {/* noValidate: let the API answer out-of-range counts with its own clear message. */}
+          <form onSubmit={handleBook} noValidate className="flex flex-wrap items-end gap-3 pt-3">
             <div>
               <label htmlFor={countId} className="block font-mono text-[11px] uppercase tracking-widest">
                 Tickets
