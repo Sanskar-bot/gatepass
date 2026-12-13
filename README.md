@@ -171,8 +171,9 @@ run printed.
   the Phase 0 setup on 11 Dec (those commits say "written with Claude") and the test for the
   first booking rule (`9a345f4`, "Test written by Claude in my planning chat").
 - **Antigravity**, Google's agentic IDE, as the coding agent. The first agent sessions on
-  12 Dec (15:18 to 15:55: line endings, `AGENTS.md`, the domain skeleton, the fakes) ran a
-  Gemini model. *(Sanskar to confirm: the repo itself only records "Antigravity" for these.)*
+  12 Dec (15:18 to 15:55: line endings, `AGENTS.md`, the domain skeleton, the fakes) ran
+  **Gemini 4 Hydrogen**; the agent named itself that way when I asked. The commits only record
+  "Antigravity", since the trailer names the tool, not the model.
   Everything from the green step of booking rule 1 onward was written by **Claude Opus 5.5
   running inside Antigravity**, as `AGENTS.md` and each commit body say. Every Antigravity
   commit carries `Co-authored-by: Antigravity <AI@users.noreply.github.com>`.
@@ -214,6 +215,9 @@ These are all in the history or in the saved chats:
 - **Misquoted failures:** twice a red commit's body quoted a slightly wrong failure line. The
   agent noticed and corrected it in the next commit (`12118d3` → `6e1c991`, `ff8497e` →
   `baa46e8`) instead of rewriting history.
+- **Wrong credit in one body:** commit `842c0bc` says its code passed "the rule 1 test
+  Sanskar wrote". That is wrong; `9a345f4` is right that Claude wrote that test in my planning
+  chat and I read and ran it. Left as it is, because history is not rewritten.
 - **A leaked path:** a test report was pushed with a local Windows path in it (`d84ab34`),
   then fixed in `2f84626`.
 - **Lint slipping into reds:** an unused import and a long line reached two red commits
@@ -232,7 +236,9 @@ These are all in the history or in the saved chats:
 
 ### Reflection
 
-> *(To be written by Sanskar.)*
+I meant to write every rule test myself, but with the deadline close I let the agent work test-first under rules I set in AGENTS.md, and reviewed it at milestones. AI made a full backend and UI possible in two days, and its 20-thread test found a real bug I would not have thought of: 7 tickets sold for 5 seats, fixed with one atomic UPDATE. What I had to check myself was the process, not just the code: an early review showed my first test and fix landed 18 seconds apart with an ImportError as the "red", and the history only meant something after I set clear rules. I was tempted to slow the commits down so they looked more human, and decided an honest, fast history explained here is better than a faked one. Next time I would write the business-rule tests myself from start to finish and check each feature in the browser as it lands.
+
+*(Drafted with Claude from my planning chat, checked and edited by me.)*
 
 ## AI chat history
 
