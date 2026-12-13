@@ -1,6 +1,11 @@
-import { useId, useState } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useId, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 
+import { formErrors } from '../../api/formErrors'
 import type { GatepassEvent } from '../../api/types'
+import { useAuth } from '../../auth/context'
+import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { Stamp } from '../../components/Stamp'
 import { formatMoney, ticketDate, totalFor } from '../../lib/format'
@@ -16,6 +21,20 @@ export function EventTicket({ event }: { event: GatepassEvent }) {
   const [tickets, setTickets] = useState(1)
   const countId = useId()
   const closed = closedReason(event)
+  const { api } = useAuth()
+  const queryClient = useQueryClient()
+  const booking = useMutation({
+    mutationFn: (count: number) => api.book(event.id, count),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['events'] })
+      queryClient.invalidateQueries({ queryKey: ['bookings'] })
+    },
+  })
+
+  function handleBook(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    booking.mutate(tickets)
+  }
 
   return (
     <article className="relative flex overflow-hidden border-2 border-ink bg-ticket shadow-[4px_4px_0_var(--color-ink)]">
@@ -33,7 +52,7 @@ export function EventTicket({ event }: { event: GatepassEvent }) {
             <span className="font-semibold">{String(event.seats_available).padStart(3, '0')}</span>
           </p>
 
-          <div className="flex flex-wrap items-end gap-3 pt-3">
+          <form onSubmit={handleBook} className="flex flex-wrap items-end gap-3 pt-3">
             <div>
               <label htmlFor={countId} className="block font-mono text-[11px] uppercase tracking-widest">
                 Tickets
@@ -53,10 +72,26 @@ export function EventTicket({ event }: { event: GatepassEvent }) {
               <span className="text-ink-soft">Total </span>
               <span className="font-semibold">{formatMoney(totalFor(event.ticket_price, tickets || 0))}</span>
             </p>
-            <Button type="button" disabled={closed !== null} className="ml-auto">
+            <Button type="submit" disabled={closed !== null || booking.isPending} className="ml-auto">
               Book
             </Button>
-          </div>
+          </form>
+
+          {booking.isSuccess && (
+            <p role="status" className="mt-3 border-2 border-dashed border-ink bg-paper px-3 py-2 font-mono text-sm">
+              <span className="font-semibold">
+                ADMIT {booking.data.tickets} · Booking #{booking.data.id} · {formatMoney(booking.data.total_price)}
+              </span>{' '}
+              <Link to="/bookings" className="underline">
+                See your tickets
+              </Link>
+            </p>
+          )}
+          {booking.isError && (
+            <div className="mt-3">
+              <Alert>{formErrors(booking.error).general ?? Object.values(formErrors(booking.error).fields)[0]}</Alert>
+            </div>
+          )}
         </div>
       </div>
 
