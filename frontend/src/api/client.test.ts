@@ -45,4 +45,14 @@ describe('api client', () => {
     )
     await expect(failure).rejects.toMatchObject({ fields: { password: 'Field required' } })
   })
+
+  it('sends the bearer token when the user is logged in', async () => {
+    const fetchMock = respondWith(200, [])
+
+    await client({ getToken: () => 'abc.def.ghi' }).request('GET', '/api/events')
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('http://api.test/api/events')
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer abc.def.ghi')
+  })
 })
