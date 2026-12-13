@@ -32,7 +32,9 @@ export function createApiClient({ baseUrl, getToken, onUnauthorized }: ClientOpt
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     })
-    if (response.status === 401) onUnauthorized()
+    // A 401 with a token means the session died. Without one it is a failed
+    // login, which the form shows itself.
+    if (response.status === 401 && token) onUnauthorized()
     if (!response.ok) {
       const { error } = (await response.json()) as ErrorBody
       throw new ApiError(response.status, error?.code ?? 'unknown', error?.message ?? '', error?.fields)
