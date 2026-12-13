@@ -55,4 +55,14 @@ describe('api client', () => {
     expect(url).toBe('http://api.test/api/events')
     expect(new Headers(init.headers).get('Authorization')).toBe('Bearer abc.def.ghi')
   })
+
+  it('calls onUnauthorized on a 401 and still rejects', async () => {
+    respondWith(401, { error: { code: 'invalid_token', message: 'Your session has expired.' } })
+    const onUnauthorized = vi.fn()
+
+    const failure = client({ onUnauthorized }).request('GET', '/api/bookings/me')
+
+    await expect(failure).rejects.toMatchObject({ status: 401, code: 'invalid_token' })
+    expect(onUnauthorized).toHaveBeenCalledOnce()
+  })
 })
