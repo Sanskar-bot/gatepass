@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
+from sqlalchemy.exc import IntegrityError
 
 from app.domain.errors import DuplicateEventCode
 from app.domain.models import Event, EventCategory
@@ -109,3 +110,8 @@ def test_try_reserve_seats_refuses_when_too_few_are_left(events):
 
     assert events.try_reserve_seats(saved.id, 6) is False
     assert events.get(saved.id).seats_available == 5
+
+
+def test_other_integrity_errors_are_not_mistaken_for_a_duplicate_code(events):
+    with pytest.raises(IntegrityError, match="ck_events_seats_not_negative"):
+        events.add(new_event(seats_available=-1))
