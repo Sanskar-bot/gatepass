@@ -61,7 +61,7 @@ export function AdminEventRow({ event, onEdit }: { event: GatepassEvent; onEdit:
               Delete
             </Button>
           )}
-          <form onSubmit={handleAddSeats} className="ml-auto flex items-end gap-2">
+          <form onSubmit={handleAddSeats} noValidate className="ml-auto flex items-end gap-2">
             <label htmlFor={seatsId} className="sr-only">
               Seats to add to {event.name}
             </label>
