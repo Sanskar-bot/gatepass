@@ -27,3 +27,9 @@ export function formErrors(error: unknown): FormErrors {
   }
   return { fields: {}, general: error.message }
 }
+
+/** One line for places that have no inputs to attach a message to. */
+export function errorMessage(error: unknown): string {
+  const { general, fields } = formErrors(error)
+  return general ?? Object.values(fields)[0] ?? 'Something went wrong. Try again.'
+}

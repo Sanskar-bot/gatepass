@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useId, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 
-import { formErrors } from '../../api/formErrors'
+import { errorMessage } from '../../api/formErrors'
 import type { GatepassEvent } from '../../api/types'
 import { useAuth } from '../../auth/context'
 import { Alert } from '../../components/Alert'
@@ -89,7 +89,7 @@ export function EventTicket({ event }: { event: GatepassEvent }) {
           )}
           {booking.isError && (
             <div className="mt-3">
-              <Alert>{formErrors(booking.error).general ?? Object.values(formErrors(booking.error).fields)[0]}</Alert>
+              <Alert>{errorMessage(booking.error)}</Alert>
             </div>
           )}
         </div>
