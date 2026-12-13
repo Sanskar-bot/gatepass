@@ -192,3 +192,41 @@ and one is free to show a price of 0.
 `CORS_ORIGINS` defaults to the Vite dev server. A test checks that another
 origin gets no `Access-Control-Allow-Origin` header, so a wildcard can't creep
 in later.
+
+## Frontend data fetching: TanStack Query over a hand-rolled cache
+Server state (events, bookings) goes through TanStack Query: loading and
+error states, and refetching after a book or cancel, come for free and look
+the same on every page. Under it sits a small typed `fetch` wrapper
+(`src/api/client.ts`) that owns the parts worth testing: the error shape, the
+bearer token and the 401 rule. A hand-written cache would be less code to
+install, but more code to get right.
+
+## The token lives in `localStorage`
+Simple, and it survives a refresh. The cost is that any script injected into
+the page could read it. An httpOnly cookie would close that hole, but needs
+cookie auth, CSRF protection and same-site deployment on the backend, which
+is more than a kata calls for. The risk is kept small by React escaping all
+output and the app loading no third-party scripts.
+
+## A 401 logs out only when a token was sent
+Every 401 on a request that carried a token means the session died, so the
+client logs out and the login page says why. A 401 without a token is a
+wrong password, which the login form shows itself; logging out there would
+replace the form's message with "your session ended".
+
+## Rule errors land next to their input
+The backend reports broken rules (`invalid_password`, `duplicate_email`,
+`duplicate_event_code`, ...) as a code and a message, not as `fields`. A
+small table in `src/api/formErrors.ts` maps those codes onto the input they
+concern, so the message appears where the user is looking. Anything else
+shows at the top of the form.
+
+## Register logs straight in
+After a successful register the app logs in with the same details and opens
+the events. A separate login step would ask for what the user typed seconds
+ago.
+
+## oxlint instead of ESLint
+The current Vite template ships oxlint. It covers the rules that matter here
+(hooks, React refresh, TypeScript) with a five-line config, and runs fast
+enough to be part of every test run.
