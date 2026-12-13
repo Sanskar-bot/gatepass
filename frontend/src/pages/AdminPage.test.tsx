@@ -80,4 +80,18 @@ describe('AdminPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('An event with bookings cannot be deleted.')
   })
+
+  it('shows why zero seats cannot be added', async () => {
+    mockApi({
+      'GET /api/events': { status: 200, body: [makeEvent()] },
+      'POST /api/events/7/add-seats': apiError(400, 'invalid_seat_count', 'Seats to add must be a whole number, 1 or more.'),
+    })
+    renderScreen(<AdminPage />, { role: 'admin' })
+    const user = userEvent.setup()
+
+    await user.type(await screen.findByLabelText(/Seats to add/), '0')
+    await user.click(screen.getByRole('button', { name: 'Add seats' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Seats to add must be a whole number, 1 or more.')
+  })
 })
