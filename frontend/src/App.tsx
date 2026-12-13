@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import { RequireAdmin, RequireAuth } from './auth/guards'
 import { Header } from './components/Header'
+import { AdminPage } from './pages/AdminPage'
 import { LoginPage, RegisterPage } from './pages/AuthPages'
 import { EventsPage } from './pages/EventsPage'
 import { MyBookingsPage } from './pages/MyBookingsPage'
@@ -28,7 +29,7 @@ export default function App() {
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/" element={<RequireAuth><EventsPage /></RequireAuth>} />
               <Route path="/bookings" element={<RequireAuth><MyBookingsPage /></RequireAuth>} />
-              <Route path="/admin" element={<RequireAdmin><Placeholder title="Admin desk" /></RequireAdmin>} />
+              <Route path="/admin" element={<RequireAdmin><AdminPage /></RequireAdmin>} />
               <Route path="*" element={<Placeholder title="No such door" />} />
             </Routes>
           </main>
