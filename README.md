@@ -155,3 +155,87 @@ Latest results, saved in full in [docs/test-report.txt](docs/test-report.txt) an
 
 GitHub Actions runs both on every push: ruff, a format check and pytest against a `postgres:16`
 service for the backend, and oxlint, Vitest and the production build for the frontend.
+
+## My AI Usage
+
+I used AI heavily on this kata, and the git history shows exactly where. Every commit an agent
+was involved in says what the agent wrote in its body and carries a `Co-authored-by` trailer.
+Most commits are seconds or minutes apart because an agent wrote them in long unattended
+runs. Each one still followed a real test run, and each red commit quotes the failure that
+run printed.
+
+### Tools
+
+- **Claude on claude.ai** for planning: reading the kata and the FAQ, splitting the work into
+  shifts, writing the prompts I gave the coding agent, and reviewing early commits. It wrote
+  the Phase 0 setup on 11 Dec (those commits say "written with Claude") and the test for the
+  first booking rule (`9a345f4`, "Test written by Claude in my planning chat").
+- **Antigravity**, Google's agentic IDE, as the coding agent. The first agent sessions on
+  12 Dec (15:18 to 15:55: line endings, `AGENTS.md`, the domain skeleton, the fakes) ran a
+  Gemini model. *(Sanskar to confirm: the repo itself only records "Antigravity" for these.)*
+  Everything from the green step of booking rule 1 onward was written by **Claude Opus 5.5
+  running inside Antigravity**, as `AGENTS.md` and each commit body say. Every Antigravity
+  commit carries `Co-authored-by: Antigravity <AI@users.noreply.github.com>`.
+
+### How the work went
+
+1. **Phase 0 (11 Dec):** the project setup, a health endpoint and CI, written quickly. A
+   review then flagged two things: the test and the code landed 18 seconds apart (03:14:15
+   and 03:14:33), and the "red" failed because `app.main` did not exist yet, an import
+   failure rather than a failing assertion.
+2. **Rules:** that review led to `AGENTS.md`. A red must fail on an assertion, a commit comes
+   only straight after the test run that proves it, and history is never rewritten.
+3. **First rule by hand:** the test for booking rule 1 came from my planning chat; I read it,
+   ran it and committed the red.
+4. **Backend, unattended (12 Dec):** the agent wrote 204 commits between 16:13 and 16:59:
+   every remaining booking rule, cancellation, event rules, Postgres, auth, the API, the
+   concurrency tests and the seed. It stopped only to ask for database details and how to
+   credit itself, and sent me a report after each milestone.
+5. **Frontend, unattended (13 Dec):** the foundation (client, auth, guards, login and
+   register) in 20 commits between 15:42 and 15:48, then the events, bookings and admin pages
+   test-first from 16:23, followed by a scripted browser walk-through of every flow.
+
+### What I did
+
+I wrote the plan and the rules, chose the stack and the box-office design direction, read the
+milestone reports and `docs/decisions.md`, answered the agent's questions (database setup,
+attribution), reviewed the frontend feature by feature, tested the flows by hand and asked for
+changes where something was off.
+
+### What AI got wrong or needed steering on
+
+These are all in the history or in the saved chats:
+
+- **Phase 0 TDD wasn't real TDD:** an import failure as the red, and test and code 18 seconds
+  apart. This is what `AGENTS.md` was written to stop.
+- **Attribution:** my first brief to the autonomous run told it to credit "Antigravity
+  (Gemini)". The agent pointed out it was Claude Opus 5.5 running in Antigravity, and I chose
+  accurate wording in the bodies with the Antigravity trailer kept.
+- **Misquoted failures:** twice a red commit's body quoted a slightly wrong failure line. The
+  agent noticed and corrected it in the next commit (`12118d3` → `6e1c991`, `ff8497e` →
+  `baa46e8`) instead of rewriting history.
+- **A leaked path:** a test report was pushed with a local Windows path in it (`d84ab34`),
+  then fixed in `2f84626`.
+- **Lint slipping into reds:** an unused import and a long line reached two red commits
+  because a shell pipe hid the linter's exit code. Both were fixed in the following green
+  commits, and the check was tightened.
+- **Reds from the fakes:** two reds first failed inside the in-memory fakes (`KeyError`),
+  not in the code under test. The fakes were changed to behave like SQL and the reds re-run.
+- **Concurrency is hard to prove:** the double-cancel race never showed with 20 threads; it
+  took 80 threads to fail reliably, which the commit says.
+- **Found by the browser walk-through:** number inputs silently blocked out-of-range values,
+  so the backend's "Not enough seats" never appeared. Fixed test-first in `2d29ab7` and
+  `4341fdf`.
+- **Environment:** my brief assumed Docker, which this machine doesn't have, and I had
+  forgotten the local Postgres password. The agent set up a separate Postgres cluster
+  instead and logged why.
+
+### Reflection
+
+> *(To be written by Sanskar.)*
+
+## AI chat history
+
+The complete chat history for every AI session on this kata is in [prompts/](prompts/):
+share links to the claude.ai planning chats and full copies of the Antigravity sessions,
+redacted only for secrets, personal details and local paths.
