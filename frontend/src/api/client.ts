@@ -1,11 +1,13 @@
 export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-    message: string,
-    readonly fields: Record<string, string> = {},
-  ) {
+  readonly status: number
+  readonly code: string
+  readonly fields: Record<string, string>
+
+  constructor(status: number, code: string, message: string, fields: Record<string, string> = {}) {
     super(message)
+    this.status = status
+    this.code = code
+    this.fields = fields
   }
 }
 
@@ -15,9 +17,22 @@ type ClientOptions = {
   onUnauthorized: () => void
 }
 
-export function createApiClient(_options: ClientOptions) {
-  async function request<T>(_method: string, _path: string, _body?: unknown): Promise<T> {
-    return undefined as T
+type ErrorBody = {
+  error?: { code?: string; message?: string; fields?: Record<string, string> }
+}
+
+export function createApiClient({ baseUrl }: ClientOptions) {
+  async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const response = await fetch(`${baseUrl}${path}`, {
+      method,
+      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    if (!response.ok) {
+      const { error } = (await response.json()) as ErrorBody
+      throw new ApiError(response.status, error?.code ?? 'unknown', error?.message ?? '', error?.fields)
+    }
+    return (await response.json()) as T
   }
   return { request }
 }
