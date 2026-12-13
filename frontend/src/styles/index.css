@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/big-shoulders-display';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/600.css';
+
+/* An old box-office counter: warm paper, black ink, one marigold accent,
+   stamp red reserved for status stamps. */
+@theme {
+  --color-paper: #f6f0e2;
+  --color-paper-deep: #ebe1cb;
+  --color-ink: #1c1a17;
+  --color-ink-soft: #4d473e;
+  --color-rule: #c9bda4;
+  --color-marigold: #e8a33d;
+  --color-marigold-deep: #c9852a;
+  --color-stamp: #c8452d;
+
+  /* One muted ink per category, used on the ticket band. */
+  --color-cat-concert: #7a4e7e;
+  --color-cat-conference: #2f5d73;
+  --color-cat-sports: #3e6b45;
+  --color-cat-theatre: #8c3b3b;
+  --color-cat-other: #6e6250;
+
+  --font-display: 'Big Shoulders Display Variable', 'Arial Narrow', sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
