@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Link, Route, Routes } from 'react-router'
 
 import { AuthProvider } from './auth/AuthProvider'
 import { RequireAdmin, RequireAuth } from './auth/guards'
@@ -13,8 +13,16 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
 })
 
-function Placeholder({ title }: { title: string }) {
-  return <h1 className="mx-auto max-w-6xl px-4 py-10 font-display text-5xl font-bold uppercase">{title}</h1>
+function NoSuchDoor() {
+  return (
+    <section className="mx-auto max-w-xl px-4 py-16 text-center">
+      <h1 className="font-display text-5xl font-black uppercase">No such door</h1>
+      <p className="mt-3 text-ink-soft">That page isn't part of this box office.</p>
+      <Link to="/" className="mt-6 inline-block underline">
+        Back to the events
+      </Link>
+    </section>
+  )
 }
 
 export default function App() {
@@ -30,7 +38,7 @@ export default function App() {
               <Route path="/" element={<RequireAuth><EventsPage /></RequireAuth>} />
               <Route path="/bookings" element={<RequireAuth><MyBookingsPage /></RequireAuth>} />
               <Route path="/admin" element={<RequireAdmin><AdminPage /></RequireAdmin>} />
-              <Route path="*" element={<Placeholder title="No such door" />} />
+              <Route path="*" element={<NoSuchDoor />} />
             </Routes>
           </main>
         </BrowserRouter>

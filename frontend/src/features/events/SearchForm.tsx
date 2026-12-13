@@ -31,7 +31,7 @@ export function SearchForm({
       key={params.toString()}
       onSubmit={handleSubmit}
       role="search"
-      className="grid grid-cols-2 gap-3 border-2 border-ink bg-paper-deep p-4 md:grid-cols-4 lg:grid-cols-8"
+      className="grid grid-cols-2 gap-3 border-2 border-ink bg-paper-deep p-4 md:grid-cols-4 lg:grid-cols-9"
     >
       <label className="col-span-2 lg:col-span-2">
         <span className={labelClass}>Name</span>
@@ -60,17 +60,15 @@ export function SearchForm({
         <span className={labelClass}>To</span>
         <input type="date" name="to" defaultValue={params.get('to') ?? ''} className={inputClass} />
       </label>
-      <div className="col-span-2 grid grid-cols-2 gap-3 md:col-span-1 lg:col-span-1 lg:grid-cols-1">
-        <label>
+      <label>
           <span className={labelClass}>Min ₹</span>
           <input type="number" min={0} name="min_price" defaultValue={params.get('min_price') ?? ''} className={inputClass} />
         </label>
         <label>
           <span className={labelClass}>Max ₹</span>
-          <input type="number" min={0} name="max_price" defaultValue={params.get('max_price') ?? ''} className={inputClass} />
-        </label>
-      </div>
-      <div className="col-span-2 flex items-end gap-2 md:col-span-4 lg:col-span-8">
+        <input type="number" min={0} name="max_price" defaultValue={params.get('max_price') ?? ''} className={inputClass} />
+      </label>
+      <div className="col-span-2 flex items-end gap-2 md:col-span-4 lg:col-span-9">
         <Button type="submit">Search</Button>
         <Button type="button" variant="quiet" onClick={() => onSearch(new URLSearchParams())}>
           Clear filters

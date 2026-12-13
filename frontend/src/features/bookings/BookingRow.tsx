@@ -26,9 +26,10 @@ export function BookingRow({ booking }: { booking: MyBooking }) {
   const { event } = booking
 
   return (
-    <li className={`relative flex border-2 border-ink bg-ticket ${cancelled ? 'opacity-70' : ''}`}>
+    <li className="relative flex border-2 border-ink bg-ticket">
       <div className={`w-2 shrink-0 ${CATEGORY_BAND[event.category]}`} aria-hidden="true" />
-      <div className="min-w-0 flex-1 space-y-1 px-4 py-3">
+      {/* Only the ticket text fades; the stamp stays at full strength. */}
+      <div className={`min-w-0 flex-1 space-y-1 px-4 py-3 ${cancelled ? 'opacity-60' : ''}`}>
         <p className="font-mono text-xs font-semibold uppercase tracking-widest">
           ADMIT {booking.tickets} · {formatMoney(booking.total_price)}
         </p>
