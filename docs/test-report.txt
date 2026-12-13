@@ -1,6 +1,6 @@
 ........................................................................ [ 48%]
-........................................................................ [ 97%]
-...                                                                      [100%]
+........................................................................ [ 96%]
+.....                                                                    [100%]
 =============================== tests coverage ================================
 ______________ coverage: platform win32, python 3.12.10-final-0 _______________
 
@@ -29,16 +29,16 @@ app\main.py                          24      0   100%
 app\repositories\__init__.py          0      0   100%
 app\repositories\bookings.py         27      0   100%
 app\repositories\events.py           57      0   100%
-app\repositories\integrity.py        17      1    94%
+app\repositories\integrity.py        17      0   100%
 app\repositories\users.py            23      0   100%
 app\security\__init__.py              0      0   100%
 app\security\passwords.py             9      0   100%
 app\security\tokens.py               29      0   100%
-app\seed.py                          36      9    75%
+app\seed.py                          36      6    83%
 app\services\__init__.py              0      0   100%
 app\services\auth_service.py         38      0   100%
 app\services\booking_service.py      41      0   100%
 app\services\event_service.py        54      0   100%
 -----------------------------------------------------
-TOTAL                               770     13    98%
-147 passed in 3.86s
+TOTAL                               770      9    99%
+149 passed in 6.44s
