@@ -55,4 +55,19 @@ describe('EventTicket', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Not enough seats left')
   })
+
+  it('sends a count above the seats left so the box office can explain', async () => {
+    const { calls } = mockApi({
+      'POST /api/events/7/book': apiError(409, 'not_enough_seats', 'Not enough seats left for 20 tickets.'),
+    })
+    renderScreen(<EventTicket event={makeEvent({ seats_available: 10 })} />)
+    const user = userEvent.setup()
+
+    await user.clear(screen.getByLabelText('Tickets'))
+    await user.type(screen.getByLabelText('Tickets'), '20')
+    await user.click(screen.getByRole('button', { name: 'Book' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Not enough seats left for 20 tickets.')
+    expect(calls).toHaveLength(1)
+  })
 })
