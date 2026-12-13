@@ -76,3 +76,82 @@ Decisions worth reading first (all in [docs/decisions.md](docs/decisions.md)):
    string on the wire, and whole paise in the frontend's arithmetic.
 6. **[An injected clock](docs/decisions.md#time-comes-from-an-injected-clock).** Rules like
    "the start time itself counts as started" are tested at an exact instant.
+
+## Run it locally
+
+You need Python 3.12, Node 22 or newer, and PostgreSQL 16 or newer.
+
+### 1. Postgres
+
+Either use a Postgres you already have, or start one in Docker on port 5433 (the port the
+example settings use):
+
+```sh
+docker run -d --name gatepass-db -p 5433:5432 \
+  -e POSTGRES_USER=gatepass -e POSTGRES_PASSWORD=gatepass -e POSTGRES_DB=gatepass postgres:16
+docker exec gatepass-db createdb -U gatepass gatepass_test
+```
+
+With your own Postgres, create two databases, `gatepass` and `gatepass_test`, and put their
+URLs in `backend/.env` (next step).
+
+### 2. Backend (from `backend/`)
+
+```sh
+cd backend
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+cp .env.example .env               # Windows: copy .env.example .env
+alembic upgrade head
+python -m app.seed                 # admin account + 9 demo events; safe to run twice
+uvicorn app.main:app --reload      # http://localhost:8000, API docs at /docs
+```
+
+The seed creates the admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`. With the example
+file that is **admin@gatepass.dev / change-this-admin-password** (local use only). Set
+`JWT_SECRET` to a long random string anywhere that isn't your laptop.
+
+### 3. Frontend (from `frontend/`, in a second terminal)
+
+```sh
+cd frontend
+npm ci
+cp .env.example .env               # VITE_API_URL=http://localhost:8000
+npm run dev                        # http://localhost:5173
+```
+
+Register a new account to book, or log in as the admin to manage events. The 3-seat
+"Chef's Table" event is there to show HOUSE FULL.
+
+### Notes for Windows
+
+This was built on Windows 11 without Docker, with a separate Postgres 18 cluster on port 5433
+(`pg_ctl -D "%LOCALAPPDATA%\gatepass-pg\data" -o "-p 5433" start`). Smart App Control blocked
+some unsigned native modules there, so locally SQLAlchemy runs without its C extensions and
+psycopg uses the `libpq.dll` from the PostgreSQL install (put `C:\Program Files\PostgreSQL\18\bin`
+on `PATH`). See "Local Postgres on Windows" in [docs/decisions.md](docs/decisions.md). On a
+machine without that policy the normal install above just works.
+
+## Tests
+
+```sh
+cd backend && pytest --cov=app        # unit, Postgres integration and API tests
+cd frontend && npm test               # component and module tests (Vitest)
+cd frontend && npm run lint && npm run build
+```
+
+Backend integration and API tests need `TEST_DATABASE_URL`; without it they are skipped with
+a reason. The concurrency tests in `tests/integration/test_overbooking.py` really commit and
+clean up after themselves.
+
+Latest results, saved in full in [docs/test-report.txt](docs/test-report.txt) and
+[docs/frontend-test-report.txt](docs/frontend-test-report.txt):
+
+| Suite | Result | Coverage |
+|---|---|---|
+| Backend (pytest) | 149 passed | 99% of `app/` |
+| Frontend (Vitest) | 39 passed in 10 files | 95% of lines |
+
+GitHub Actions runs both on every push: ruff, a format check and pytest against a `postgres:16`
+service for the backend, and oxlint, Vitest and the production build for the frontend.
