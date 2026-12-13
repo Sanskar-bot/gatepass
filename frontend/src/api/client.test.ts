@@ -60,9 +60,22 @@ describe('api client', () => {
     respondWith(401, { error: { code: 'invalid_token', message: 'Your session has expired.' } })
     const onUnauthorized = vi.fn()
 
-    const failure = client({ onUnauthorized }).request('GET', '/api/bookings/me')
+    const failure = client({ getToken: () => 'old.token', onUnauthorized }).request(
+      'GET',
+      '/api/bookings/me',
+    )
 
     await expect(failure).rejects.toMatchObject({ status: 401, code: 'invalid_token' })
     expect(onUnauthorized).toHaveBeenCalledOnce()
+  })
+
+  it('does not log out on a 401 when no token was sent, like a wrong password', async () => {
+    respondWith(401, { error: { code: 'invalid_credentials', message: 'Email or password is incorrect.' } })
+    const onUnauthorized = vi.fn()
+
+    const failure = client({ onUnauthorized }).request('POST', '/api/auth/login', {})
+
+    await expect(failure).rejects.toMatchObject({ code: 'invalid_credentials' })
+    expect(onUnauthorized).not.toHaveBeenCalled()
   })
 })
