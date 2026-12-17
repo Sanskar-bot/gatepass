@@ -1,12 +1,33 @@
 # Gatepass
 
+[![Live demo](https://img.shields.io/badge/live%20demo-gatepass--three--pi.vercel.app-black?logo=vercel)](https://gatepass-three-pi.vercel.app)
+[![CI](https://github.com/Sanskar-bot/gatepass/actions/workflows/ci.yml/badge.svg)](https://github.com/Sanskar-bot/gatepass/actions/workflows/ci.yml)
+![Backend tests](https://img.shields.io/badge/backend-149%20tests%20%C2%B7%2099%25%20coverage-2e7d32)
+![Frontend tests](https://img.shields.io/badge/frontend-39%20tests%20%C2%B7%2095%25%20coverage-2e7d32)
+![Stack](https://img.shields.io/badge/stack-FastAPI%20%C2%B7%20Postgres%20%C2%B7%20React-555)
+
+**Try it: [gatepass-three-pi.vercel.app](https://gatepass-three-pi.vercel.app)**
+
+[![Recording of the live site: register, search, book 2 tickets, then cancel them from My bookings](docs/screenshots/live-demo.gif)](https://gatepass-three-pi.vercel.app)
+
+<sub>Recorded on the deployed site with Playwright: register, search, book 2 tickets, cancel
+them. The cancel gives the seats back, so the demo data stays as it was.</sub>
+
 Gatepass is a small ticket booking system built for Incubyte's Event Ticket Booking System
 TDD kata. People register, browse and search upcoming events, book tickets and cancel them;
 admins add, edit and remove events and add seats. It is a FastAPI and Postgres backend with
 a React frontend, styled like an old box-office counter: paper, ink, tickets with a tear-off
 stub, and rubber stamps for HOUSE FULL, DOORS CLOSED and CANCELLED.
 
-It is not deployed; everything below runs locally.
+It is deployed on free hosting: the app at
+**[gatepass-three-pi.vercel.app](https://gatepass-three-pi.vercel.app)** and the API at
+[gatepass-api-bpbi.onrender.com](https://gatepass-api-bpbi.onrender.com/docs) (interactive docs
+at `/docs`). Register an account to browse and book; the demo data has 9 events, including the
+3-seat "Chef's Table" that shows HOUSE FULL.
+
+> **The first request can take about 50 seconds.** The backend runs on Render's free plan,
+> which sleeps after 15 minutes without traffic and wakes on the next request. After that it
+> responds normally.
 
 ## Screenshots
 
@@ -38,6 +59,33 @@ app.
 - **One error shape:** every API error is `{"error": {"code", "message", "fields"?}}`, and the
   UI shows each message next to the input it is about.
 
+### What the stamps mean
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  state "On sale" as OnSale
+  state "HOUSE FULL" as Full
+  state "DOORS CLOSED" as Closed
+  [*] --> OnSale: admin creates event
+  OnSale --> Full: last seat booked
+  Full --> OnSale: a booking is cancelled<br/>or admin adds seats
+  OnSale --> Closed: start time reached
+  Full --> Closed: start time reached
+  Closed --> [*]
+```
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> Confirmed: book, if seats are left<br/>and the event has not started
+  Confirmed --> Cancelled: owner cancels before the start,<br/>seats go back to the event
+  Cancelled --> [*]
+```
+
+Only the person who made a booking can cancel it, and only once: a second cancel is refused
+instead of returning the seats twice.
+
 ## How it's built
 
 ```mermaid
@@ -63,7 +111,27 @@ Decisions worth reading first (all in [docs/decisions.md](docs/decisions.md)):
    A test that fires 20 bookings at once at an event with 5 seats sold 6 to 11 tickets (7 on
    the first run) when seats were read, checked and written back. One conditional
    `UPDATE ... WHERE seats_available >= n` fixed it, and the same pattern stops a booking
-   being cancelled twice.
+   being cancelled twice. The race and the fix, with one seat left and two buyers:
+
+   ```mermaid
+   sequenceDiagram
+     participant A as Buyer A
+     participant B as Buyer B
+     participant DB as Postgres
+     Note over A,DB: Before: read, check in Python, write back
+     A->>DB: SELECT seats_available
+     B->>DB: SELECT seats_available
+     DB-->>A: 1
+     DB-->>B: 1
+     A->>DB: UPDATE seats_available = 0
+     B->>DB: UPDATE seats_available = 0
+     Note over A,DB: Both sold, 2 tickets for 1 seat, and the row still says 0
+     Note over A,DB: After: one conditional UPDATE
+     A->>DB: UPDATE ... -1 WHERE seats_available >= 1
+     B->>DB: same UPDATE, waits for A's row lock
+     DB-->>A: 1 row, booked
+     DB-->>B: 0 rows, "Not enough seats left"
+   ```
 2. **[Update cannot change seats](docs/decisions.md#update-cannot-change-seats-by-its-type).**
    Seats move only through bookings and add-seats, so an admin edit can never wipe out sold
    seats.
@@ -76,6 +144,52 @@ Decisions worth reading first (all in [docs/decisions.md](docs/decisions.md)):
    string on the wire, and whole paise in the frontend's arithmetic.
 6. **[An injected clock](docs/decisions.md#time-comes-from-an-injected-clock).** Rules like
    "the start time itself counts as started" are tested at an exact instant.
+
+## Deployment
+
+Three free services, one per layer:
+
+```mermaid
+flowchart LR
+  B["Browser"] -->|static files| V["Vercel<br/>React build"]
+  B -->|JSON over HTTPS| R["Render, Singapore<br/>FastAPI on uvicorn"]
+  R -->|psycopg, TLS| N[("Neon, Singapore<br/>Postgres")]
+  G["GitHub main"] -.auto-deploy.-> R
+```
+
+| Part | Host | How it is set up |
+|---|---|---|
+| Frontend | Vercel | Built from `frontend/` with `npm run build`. `VITE_API_URL` points at the API, and [frontend/vercel.json](frontend/vercel.json) rewrites every path to `index.html` so refreshing `/bookings` or `/admin` works. |
+| Backend | Render (free web service) | Root directory `backend/`, build `pip install -r requirements.txt`, Python 3.12. It redeploys on every push to `main` and checks `/api/health`. |
+| Database | Neon (free Postgres) | Same region as the API (Singapore). Unlike Render's free Postgres, it does not expire after 30 days. |
+
+The backend's start command is:
+
+```sh
+alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+Render's free plan has no separate pre-deploy step, so migrations and the seed run on every
+boot. Both are safe to repeat: Alembic skips migrations that already ran, and the seed only adds
+what is missing.
+
+Production settings are environment variables on Render, never committed:
+
+| Variable | Production value |
+|---|---|
+| `DATABASE_URL` | Neon's pooled connection string, with the scheme changed to `postgresql+psycopg://` because the backend installs psycopg 3, not psycopg2 |
+| `JWT_SECRET` | 64 random characters |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | the admin the seed creates, with a generated password (not the example one) |
+| `CORS_ORIGINS` | a JSON list of the Vercel URLs, so only the deployed frontend can call the API from a browser |
+| `PYTHON_VERSION` | `3.12.8` |
+
+The API documents itself: FastAPI serves interactive docs for every route at
+[/docs](https://gatepass-api-bpbi.onrender.com/docs).
+
+![The live API docs listing the auth and events routes](docs/screenshots/api-docs.png)
+
+No code changed for the deployment: [app/config.py](backend/app/config.py) already read every
+setting from the environment, so the app went live exactly as it was tested.
 
 ## Run it locally
 
@@ -177,6 +291,11 @@ run printed.
   Everything from the green step of booking rule 1 onward was written by **Claude Opus 5.5
   running inside Antigravity**, as `AGENTS.md` and each commit body say. Every Antigravity
   commit carries `Co-authored-by: Antigravity <AI@users.noreply.github.com>`.
+- **Claude Code (Claude Opus 5.5)** for the deployment on 17 Dec. It chose the free hosts,
+  created the Render service and the Vercel project through their CLI and API, set the
+  production secrets and CORS, checked the live site end to end (health, login, events,
+  register from the deployed origin) and wrote the Deployment section of this README. I logged
+  in to each service and approved each step.
 
 ### How the work went
 
